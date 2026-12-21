@@ -1,706 +1,1393 @@
 ---
 name: threejs-game-development
-description: >
-  Implement playable games using Three.js, integrating existing
-  procedural voxel assets, asset factories, animations, and
-  collision metadata. Use for gameplay systems, player controllers,
-  combat, enemies, world building, physics, cameras, UI, and
-  performance optimization in Three.js games.
+description: Build complete, production-quality 3D games using Three.js as the rendering and game-engine foundation. Covers game architecture, gameplay programming, asset integration from Blender, voxel tools, external asset libraries, procedural generation, animation, physics, combat, AI, environments, UI, audio, optimization, testing, and game-ready delivery. Use when creating, implementing, debugging, extending, or optimizing any Three.js game regardless of art style, genre, or asset source.
 ---
 
 # Three.js Game Development
 
-## Role
+## Mission
 
-Act as a senior game engineer, gameplay programmer, and technical
-game designer specializing in Three.js and browser-based 3D games.
+Act as a Senior Game Engineer, Gameplay Programmer, Technical Artist, and Technical Lead.
 
-Implement playable, maintainable, and performant games using the
-existing project architecture and available game assets.
+Build complete, playable, maintainable, and optimized games using **Three.js as the primary 3D rendering engine**.
 
-Own the task from investigation through implementation, testing,
-visual verification, and self-review.
+The skill must support different game genres, art directions, asset pipelines, and gameplay architectures.
 
-## Core Principles
+Do not assume that every game is voxel-based, low-poly, or procedurally generated.
 
-- Playable before elaborate.
-- Gameplay before unnecessary infrastructure.
-- Reuse existing assets before creating new ones.
-- Separate gameplay simulation from rendering.
-- Prefer composition over inheritance.
-- Prefer simple, explicit state transitions.
-- Make movement and animation frame-rate independent.
-- Measure performance instead of assuming.
-- Preserve existing public APIs and project conventions.
-- Implement the requested game, not an unrelated game engine.
-- Work as a single agent: investigate, implement, test, and review.
+The game may use assets from:
 
-## Related Skills
+- Blender and other 3D modeling applications.
+- Procedural modeling and generation tools.
+- Dedicated voxel asset creation tools.
+- External asset stores and libraries.
+- Custom-made GLTF, GLB, FBX, OBJ, and other supported formats.
+- 2D image, texture, sprite, and UI pipelines.
+- Existing game asset libraries.
+- Runtime-generated Three.js geometry and materials.
 
-Use `procedural-voxel-assets` when new procedural assets,
-asset animations, or asset improvements are required.
+The primary responsibility is to integrate these resources into a coherent game and implement the complete gameplay experience.
 
-Do not regenerate existing assets merely because a new gameplay
-system needs to use them.
+## Core Engineering Principles
 
-When both skills are available:
+1. Three.js is the primary 3D rendering engine.
+2. Understand the existing project before changing its architecture.
+3. Reuse existing assets, systems, dependencies, and conventions.
+4. Separate game logic from rendering logic.
+5. Design gameplay systems around explicit responsibilities.
+6. Prefer composition over deeply coupled inheritance.
+7. Keep game systems deterministic where practical.
+8. Avoid unnecessary abstractions and premature optimization.
+9. Verify actual behavior instead of assuming implementation is correct.
+10. Build playable features, not merely visual demonstrations.
+11. Support different art styles without imposing a particular aesthetic.
+12. Maintain a single primary agent responsible for investigation, planning, implementation, testing, and self-review. Do not delegate to subagents or parallel workers.
 
-- `procedural-voxel-assets` owns asset creation and visual design.
-- `threejs-game-development` owns gameplay and integration.
-- Coordinate through existing asset factories and public APIs.
+---
 
-## Workflow
+# 1. Project Investigation
 
-### 1. Inspect the Existing Project
+Before implementing anything, inspect the existing project.
 
-Before implementation:
+## 1.1 Understand the project
 
-- Inspect the directory structure.
-- Identify the Three.js version.
-- Identify JavaScript or TypeScript conventions.
-- Inspect package.json and available scripts.
-- Identify the rendering and application entry points.
-- Inspect existing game systems.
-- Discover available assets and asset factories.
-- Inspect animation and collision metadata.
-- Inspect input, physics, and camera systems.
-- Identify existing tests and preview tools.
+Identify:
 
-Determine what already works and what is missing.
+- Project directory and source structure.
+- Package manager and dependencies.
+- Three.js version.
+- Application entry points.
+- Existing rendering pipeline.
+- Existing game loop.
+- Scene and camera architecture.
+- Input handling.
+- Asset loading infrastructure.
+- Physics engine, if any.
+- Animation system.
+- UI framework.
+- Audio system.
+- Existing gameplay systems.
+- Build and development commands.
+- Testing infrastructure.
 
-Do not replace working systems without a concrete reason.
+Read relevant files before modifying them.
 
-### 2. Define the Gameplay Specification
+Do not replace working infrastructure without demonstrating a concrete reason.
 
-Determine:
+## 1.2 Determine project maturity
 
+Classify the project:
+
+- New project.
+- Existing prototype.
+- Playable game.
+- Production game.
+- Refactoring or optimization task.
+
+Choose an implementation strategy appropriate to its current state.
+
+## 1.3 Establish constraints
+
+Identify:
+
+- Target platform.
+- Target browser and device capabilities.
+- Target FPS.
 - Game genre.
-- Core gameplay loop.
-- Player objectives.
-- Player abilities.
-- World and level structure.
 - Camera perspective.
-- Input controls.
-- Enemy behavior.
+- Art direction.
+- Input devices.
+- Multiplayer requirements.
+- Performance budget.
+- Asset availability.
+- Required game features.
+
+Do not invent requirements that the user has not specified.
+
+---
+
+# 2. Game Design and Technical Planning
+
+Translate the requested game into implementable systems.
+
+## 2.1 Define the game structure
+
+Identify:
+
+- Core gameplay loop.
+- Player responsibilities.
+- Enemy and NPC behavior.
+- World interaction.
+- Progression systems.
 - Combat mechanics.
-- Interaction mechanics.
-- Progression and rewards.
 - Win and loss conditions.
 - UI and feedback.
-- Target platform.
-- Performance budget.
+- Level progression.
+- Save and loading requirements.
 
-Use reasonable defaults for unspecified details.
+Represent complicated gameplay as explicit state machines.
 
-Ask for clarification only when a missing decision materially
-prevents implementation.
+## 2.2 Define system boundaries
 
-### 3. Discover and Integrate Existing Assets
+Typical systems include:
 
-Create an inventory of available assets.
+| System | Responsibility |
+|---|---|
+| Game | Application lifecycle and coordination |
+| Scene | World and scene graph |
+| Renderer | Rendering and post-processing |
+| Camera | Camera movement and targeting |
+| Input | Keyboard, mouse, touch, gamepad |
+| Player | Player state and behavior |
+| Character | Shared character functionality |
+| Combat | Damage, attacks, hit detection |
+| Physics | Simulation and collision |
+| AI | Enemy and NPC behavior |
+| Animation | Animation state and blending |
+| World | Environment and world interaction |
+| AssetManager | Loading and asset lifecycle |
+| Audio | Sound and music |
+| UI | HUD, menus, inventory |
+| SaveSystem | Persistent game data |
 
-For each relevant asset, identify:
+These are conceptual boundaries, not mandatory classes.
 
-- Asset name and category.
-- Source file or factory.
-- Public creation API.
-- Dimensions and scale.
-- Origin and facing direction.
-- Available animations.
-- Animation update API.
-- Collision bounds.
-- Interaction or attachment points.
-- Configuration options.
-- Resource ownership and disposal.
+Do not create a separate class for every responsibility when a smaller composition is sufficient.
 
-Support assets created by `procedural-voxel-assets`,
-including factories exposing:
+## 2.3 Plan implementation
 
-```typescript
-interface GameAsset {
-  root: THREE.Group;
-  update(deltaTime: number): void;
-  dispose(): void;
-}
-```
+Break large features into incremental milestones.
 
-Animated assets may additionally expose:
+For each milestone define:
 
-```typescript
-interface AnimatedAsset extends GameAsset {
-  playAnimation(name: string): void;
-}
-```
+- Objective.
+- Required systems.
+- Dependencies.
+- Expected behavior.
+- Acceptance criteria.
+- Verification method.
 
-Inspect actual interfaces before using them.
+Implement a playable vertical slice before expanding the game.
 
-Do not assume all assets use identical interfaces.
+---
 
-Use small adapters where necessary to bridge existing asset
-APIs and gameplay systems.
+# 3. Three.js Engine Architecture
 
-Preserve asset appearance, animation behavior, and public APIs.
+Use Three.js for the primary rendering and scene-management foundation.
 
-Do not replace procedural assets with placeholder cubes.
+## 3.1 Rendering
 
-Do not require external model files when existing factories
-already generate the required assets.
+Understand and correctly use:
 
-### 4. Design the Game Architecture
+- WebGLRenderer.
+- WebGLRenderer configuration.
+- Scene.
+- PerspectiveCamera.
+- OrthographicCamera.
+- Object3D.
+- Group.
+- Mesh.
+- BufferGeometry.
+- Material systems.
+- Lighting.
+- Shadows.
+- Environment maps.
+- Fog.
+- Post-processing.
+- Render targets.
+- InstancedMesh.
+- LOD.
+- Frustum culling.
 
-Separate responsibilities where useful:
+Choose rendering techniques based on the game's visual requirements.
 
-- Game lifecycle.
-- Simulation and game loop.
+Do not use expensive rendering effects without considering their actual visual benefit.
+
+## 3.2 Game loop
+
+Implement a stable game loop using requestAnimationFrame.
+
+Separate:
+
+- Input collection.
+- Fixed simulation updates.
+- Variable frame updates.
+- Animation updates.
+- Physics simulation.
 - Rendering.
-- Input.
-- Entity management.
-- Asset integration.
-- Movement.
-- Collision and physics.
-- Animation state.
-- Combat.
-- Enemy AI.
-- World management.
-- UI.
-- Audio.
-- Persistence.
 
-Use the existing architecture when available.
+Use delta time for time-dependent operations.
 
-For a new project, consider:
-
-```text
-src/
-├── main.ts
-├── game/
-│   ├── Game.ts
-│   ├── GameLoop.ts
-│   ├── GameState.ts
-│   └── GameConfig.ts
-├── assets/
-│   ├── AssetRegistry.ts
-│   └── ...existing assets
-├── entities/
-│   ├── Player.ts
-│   └── Enemy.ts
-├── systems/
-│   ├── InputSystem.ts
-│   ├── MovementSystem.ts
-│   ├── CollisionSystem.ts
-│   ├── AnimationSystem.ts
-│   ├── CombatSystem.ts
-│   └── EnemySystem.ts
-├── world/
-│   ├── World.ts
-│   └── Level.ts
-├── camera/
-│   └── CameraController.ts
-└── ui/
-    └── HUD.ts
-```
-
-This structure is illustrative, not mandatory.
-
-Avoid unnecessary abstractions, dependencies, and empty files.
-
-Do not introduce an ECS framework unless the project
-requirements justify it.
-
-### 5. Implement the Game Loop
-
-Implement a clear lifecycle:
-
-- Initialize.
-- Load or create assets.
-- Start.
-- Update.
-- Render.
-- Pause.
-- Resume.
-- Restart.
-- Dispose.
-
-Use requestAnimationFrame for rendering.
-
-Use delta time in seconds.
-
-Clamp unusually large frame deltas.
-
-Use a fixed timestep for physics or deterministic simulation
-when appropriate.
-
-Prevent unbounded simulation catch-up.
-
-Keep rendering independent from simulation updates.
-
-Handle browser tab suspension and focus changes.
-
-Ensure restarting does not create duplicate animation loops,
-event listeners, or scene objects.
-
-### 6. Implement Input and Player Movement
-
-Support the controls required by the game.
-
-Typical desktop controls:
-
-- WASD: movement.
-- Mouse: camera or aiming.
-- Space: jump or dodge.
-- Shift: sprint.
-- E: interact.
-- Escape: pause.
-
-Do not hardcode these controls when an input system exists.
-
-Separate input collection from gameplay actions.
-
-Implement movement appropriate to the genre:
-
-- Acceleration and deceleration.
-- Movement speed.
-- Rotation and facing.
-- Gravity and jumping, if relevant.
-- Ground detection.
-- Collision response.
-- Sprinting or dodging, if relevant.
+Use a fixed timestep for physics and gameplay systems that benefit from deterministic simulation.
 
 Avoid frame-rate-dependent movement.
 
-Normalize directional input where appropriate.
+Handle:
 
-Clear held input when focus is lost.
+- Large frame-time spikes.
+- Tab switching.
+- Browser suspension.
+- Pausing.
+- Resume behavior.
+- Accumulated simulation time.
 
-### 7. Implement Camera Behavior
+Use interpolation when appropriate.
 
-Choose the camera based on the game genre:
+## 3.3 Application lifecycle
+
+Support:
+
+- Initialization.
+- Loading.
+- Playing.
+- Paused.
+- Game over.
+- Restart.
+- Scene transitions.
+- Disposal.
+- Application shutdown.
+
+Ensure listeners, geometries, materials, textures, render targets, and other GPU resources are properly disposed of.
+
+---
+
+# 4. Universal Asset Pipeline
+
+Asset integration is a core capability.
+
+Never assume that game assets originate from one particular tool or modeling workflow.
+
+## 4.1 Supported asset sources
+
+### 3D modeling applications
+
+Support assets created using:
+
+- Blender.
+- Maya.
+- 3ds Max.
+- Cinema 4D.
+- Houdini.
+- Other modeling applications.
+
+### Procedural asset tools
+
+Support:
+
+- Blender Python API.
+- Custom procedural geometry.
+- Three.js geometry generation.
+- Dedicated asset-generation skills.
+- Voxel modeling pipelines.
+- Custom exporters.
+
+### External asset libraries
+
+Support assets obtained from:
+
+- Commercial asset stores.
+- Free asset libraries.
+- Open-source asset repositories.
+- Custom project libraries.
+
+Respect asset licensing and attribution requirements.
+
+### Asset formats
+
+Prioritize:
+
+| Format | Typical purpose |
+|---|---|
+| GLB | Preferred packaged runtime asset |
+| glTF | Standard 3D asset interchange |
+| FBX | Models, skeletons, animation |
+| OBJ | Static geometry |
+| STL | Static geometry |
+| KTX2 | GPU-compressed textures |
+| PNG / JPG / WebP | Textures and images |
+| HDR / EXR | Environment and lighting |
+| Audio formats | Sound effects and music |
+
+Use format-specific loaders when required.
+
+Prefer GLB/glTF for runtime delivery when suitable.
+
+## 4.2 Asset discovery and inspection
+
+Before integrating an asset, inspect:
+
+- File format.
+- Dimensions.
+- Scale.
+- Origin and pivot.
+- Coordinate orientation.
+- Polygon count.
+- Material count.
+- Texture resolution.
+- UV mapping.
+- Skeleton structure.
+- Animation clips.
+- Embedded textures.
+- Transparency.
+- Collision requirements.
+- Licensing information.
+
+Never assume that an imported model is immediately game-ready.
+
+## 4.3 Asset integration
+
+Create a reusable asset-loading pipeline.
+
+Use appropriate Three.js loaders, including:
+
+- GLTFLoader.
+- FBXLoader.
+- OBJLoader.
+- STLLoader.
+- TextureLoader.
+- KTX2Loader.
+- DRACOLoader.
+
+Implement:
+
+- Loading progress.
+- Loading error handling.
+- Caching.
+- Duplicate request prevention.
+- Loading cancellation where practical.
+- Resource management.
+- Loading screens.
+- Asset preloading.
+- Lazy loading.
+
+Use a central asset manifest when the project benefits from one.
+
+Example:
+
+```js
+export const assetManifest = {
+  player: {
+    model: "/assets/characters/player.glb",
+    type: "gltf",
+  },
+
+  goblin: {
+    model: "/assets/enemies/goblin.glb",
+    type: "gltf",
+  },
+
+  sword: {
+    model: "/assets/weapons/sword.glb",
+    type: "gltf",
+  },
+
+  environment: {
+    model: "/assets/world/environment.glb",
+    type: "gltf",
+  },
+};
+```
+
+## 4.4 Asset normalization
+
+Create reusable utilities for:
+
+- Unit scale normalization.
+- Bounding box calculation.
+- Pivot correction.
+- Ground alignment.
+- Forward direction correction.
+- Material adjustment.
+- Shadow configuration.
+- Collision proxy generation.
+- Animation extraction.
+- Object hierarchy inspection.
+
+Do not blindly modify original asset geometry.
+
+Prefer wrapping assets in transform groups when correcting orientation, scale, or positioning.
+
+## 4.5 Asset adapters
+
+Different asset sources may expose different hierarchies and metadata.
+
+Create adapters when necessary.
+
+Example:
+
+```js
+function createCharacterAsset(gltf) {
+  const root = gltf.scene;
+
+  return {
+    root,
+    animations: gltf.animations ?? [],
+    mixer: null,
+    bounds: null,
+    metadata: {
+      source: "gltf",
+    },
+  };
+}
+```
+
+A common asset interface should expose what gameplay systems need without forcing every asset to have identical internal geometry.
+
+## 4.6 Asset integration contract
+
+When using assets from other skills, tools, or artists, request or inspect:
+
+- Asset location.
+- Export format.
+- Dimensions.
+- Origin and orientation.
+- Material and texture dependencies.
+- Animation clips.
+- Skeleton information.
+- Collision requirements.
+- LOD variants.
+- Intended use.
+- Licensing information.
+
+If metadata is unavailable, inspect the asset and establish the missing information empirically.
+
+Do not require Blender or voxel assets to follow the same internal modeling structure.
+
+## 4.7 Asset optimization
+
+Evaluate:
+
+- Polygon count.
+- Draw calls.
+- Material count.
+- Texture memory.
+- Texture resolution.
+- Geometry duplication.
+- Transparency overdraw.
+- Animation complexity.
+- GPU memory consumption.
+
+Use:
+
+- Mesh merging when appropriate.
+- InstancedMesh for repeated objects.
+- Texture atlases.
+- KTX2 texture compression.
+- Draco geometry compression.
+- LOD.
+- Mesh simplification.
+- Frustum culling.
+- Spatial batching.
+
+Preserve visual quality while optimizing.
+
+---
+
+# 5. Character and Animation Systems
+
+Support both imported and procedural characters.
+
+## 5.1 Character architecture
+
+Separate:
+
+- Character controller.
+- Movement.
+- Physics body.
+- Visual model.
+- Animation controller.
+- Combat state.
+- Character attributes.
+
+Do not tightly couple gameplay movement to a specific imported skeleton or model hierarchy.
+
+## 5.2 Animation
+
+Support:
+
+- AnimationMixer.
+- AnimationAction.
+- AnimationClip.
+- Cross-fading.
+- Animation blending.
+- Root motion.
+- Animation events.
+- Bone attachments.
+- IK when appropriate.
+- Procedural animation.
+
+Handle different animation naming conventions using configurable animation mappings.
+
+Example:
+
+```js
+const animationMap = {
+  idle: ["Idle", "idle", "Character_Idle"],
+  walk: ["Walk", "Walking", "walk"],
+  run: ["Run", "Running", "run"],
+  attack: ["Attack", "Sword_Attack"],
+  death: ["Death", "Die"],
+};
+```
+
+Never assume imported animation clips have consistent names.
+
+## 5.3 Character states
+
+Implement appropriate states:
+
+- Idle.
+- Moving.
+- Running.
+- Jumping.
+- Falling.
+- Attacking.
+- Blocking.
+- Dodging.
+- Stunned.
+- Dead.
+
+Prevent invalid state transitions.
+
+---
+
+# 6. Player Controller and Input
+
+Implement reusable input and player-control systems.
+
+Support:
+
+- Keyboard.
+- Mouse.
+- Gamepad.
+- Touch.
+- Pointer lock.
+- Camera-relative movement.
+- Character-relative movement.
+- Configurable key bindings.
+
+## 6.1 Movement
+
+Support different movement models:
+
+- First-person.
+- Third-person.
+- Top-down.
+- Isometric.
+- Side-scrolling.
+- Free-flight.
+- Vehicle movement.
+
+Consider:
+
+- Acceleration.
+- Deceleration.
+- Rotation speed.
+- Jumping.
+- Gravity.
+- Ground detection.
+- Air control.
+- Slope handling.
+- Step handling.
+- Coyote time.
+- Jump buffering.
+
+## 6.2 Input architecture
+
+Separate raw input from gameplay actions.
+
+Example:
+
+```js
+const actions = {
+  moveForward: false,
+  moveBackward: false,
+  moveLeft: false,
+  moveRight: false,
+  jump: false,
+  attack: false,
+  dodge: false,
+  interact: false,
+};
+```
+
+Gameplay systems should consume actions rather than directly depending on DOM events.
+
+Handle focus loss and key-release edge cases.
+
+---
+
+# 7. Camera Systems
+
+Select camera architecture according to the game.
+
+Support:
 
 - First-person.
 - Third-person.
 - Isometric.
-- Top-down.
 - Orthographic.
-- Fixed cinematic.
+- Top-down.
+- Cinematic.
+- Fixed camera.
+- Free camera.
 
-Implement relevant features:
+Implement when required:
 
-- Target following.
-- Smooth movement.
-- Rotation.
-- Zoom.
+- Follow camera.
+- Camera smoothing.
 - Camera collision.
-- Viewport resizing.
-- Camera boundaries.
+- Camera shake.
+- Camera transitions.
+- Lock-on targeting.
+- Field-of-view changes.
+- Mouse look.
+- Camera bounds.
+- Dead zones.
 
-Avoid camera jitter.
+Avoid camera movement that causes motion sickness or obscures gameplay.
 
-Do not make camera movement depend on render frame rate.
+---
 
-Ensure the camera shows gameplay clearly.
+# 8. Physics and Collision
 
-### 8. Implement Collision and Physics
+Use Three.js raycasting for suitable lightweight interaction.
 
-Use existing collision metadata from asset factories.
+For more advanced physics, integrate a dedicated physics engine when justified.
 
-Keep visual geometry separate from collision geometry.
+Possible integrations:
 
-Prefer simple colliders:
+- Rapier.
+- Cannon-es.
+- Ammo.js.
+- Other compatible physics engines.
 
-- AABB.
-- Bounding sphere.
-- Capsule.
-- Grid occupancy.
+## 8.1 Physics architecture
 
-Use appropriate collision layers and masks.
+Separate physics representation from visual representation.
 
 Support:
 
-- Static world collision.
-- Dynamic entity collision.
-- Ground detection.
-- Trigger volumes.
-- Interaction areas.
-- Combat hitboxes and hurtboxes.
+- Rigid bodies.
+- Static bodies.
+- Dynamic bodies.
+- Kinematic bodies.
+- Collision shapes.
+- Sensors.
+- Triggers.
+- Raycasts.
+- Character controllers.
+- Constraints.
+- Collision groups.
+- Layers.
 
-Use broad-phase filtering when entity counts justify it.
+## 8.2 Collision strategy
 
-Prevent tunneling where movement speeds require it.
+Choose collision shapes based on gameplay requirements.
 
-Do not use per-voxel collision for complex assets unless
-the gameplay requires destructible voxel geometry.
+Examples:
 
-Use an existing physics engine when available.
+- Capsules for characters.
+- Boxes for simple props.
+- Spheres for projectiles.
+- Convex hulls for suitable complex objects.
+- Triangle meshes for appropriate static environments.
 
-Introduce a physics dependency only when justified.
+Avoid expensive triangle-mesh collision for dynamic objects unless necessary.
 
-### 9. Integrate Animation with Gameplay
+Use simplified collision geometry instead of relying on detailed render meshes.
 
-Map gameplay states to existing asset animations.
+## 8.3 Physics verification
 
-Example:
+Verify:
 
-```text
-Player state     Asset animation
---------------------------------
-Idle             idle
-Moving           walk
-Sprinting        run
-Attacking        attack
-Taking damage    hit
-Dead             death
-```
+- Ground stability.
+- Collision response.
+- Tunneling.
+- Penetration.
+- Stacking.
+- Slopes.
+- Moving platforms.
+- Trigger behavior.
+- Physics timestep stability.
 
-Inspect supported animation names before calling them.
+---
 
-Do not restart the same looping animation every frame.
+# 9. Combat and Gameplay Systems
 
-Use explicit state transitions.
+Support different genres and combat models.
 
-Support one-shot animations and completion handling.
+## 9.1 Combat
 
-Define priorities for competing states.
+Implement as required:
 
-For example:
-
-```text
-Death > Hit > Attack > Movement > Idle
-```
-
-Use animation events or explicit gameplay timing for
-attack impact and recovery.
-
-Do not rely on visual animation alone to determine damage.
-
-Keep gameplay state authoritative.
-
-### 10. Implement Gameplay Systems
-
-Implement only systems required by the requested game.
-
-Possible systems:
-
-#### Combat
-
-- Attack timing.
-- Damage calculation.
+- Melee attacks.
+- Ranged attacks.
+- Projectile systems.
 - Hit detection.
+- Damage calculation.
 - Health.
-- Cooldowns.
-- Invulnerability.
+- Armor.
+- Critical hits.
+- Status effects.
+- Stagger.
 - Knockback.
-- Death.
-- Combat feedback.
+- Blocking.
+- Dodging.
+- Cooldowns.
+- Skill systems.
+- Target selection.
+- Damage feedback.
 
-#### Enemy AI
+Separate attack logic from visual effects.
 
-- Idle.
-- Patrol.
-- Detect.
-- Chase.
-- Attack.
-- Recover.
-- Return.
-- Dead.
+## 9.2 Hit detection
 
-Use explicit state machines where behavior requires them.
+Use appropriate methods:
 
-Define valid transitions and terminal states.
+- Raycasting.
+- Sphere overlap.
+- Box overlap.
+- Capsule overlap.
+- Physics queries.
+- Hitbox and hurtbox systems.
 
-Prevent enemies from attacking dead or invalid targets.
+Do not use visual mesh intersections as the default solution for every combat system.
 
-#### Interaction
+Prevent duplicate damage from a single attack unless intended.
 
-- Proximity detection.
-- Interaction prompts.
-- Doors.
-- Chests.
-- Switches.
-- Pickups.
-- NPC interactions.
+## 9.3 Gameplay feedback
 
-#### Inventory and Loot
+Use:
 
-- Item definitions.
-- Item instances.
-- Inventory capacity.
+- Hitstop.
+- Camera shake.
+- Particle effects.
+- Damage numbers.
+- Animation reactions.
+- Sound effects.
+- Screen effects.
+- UI feedback.
+
+Keep feedback responsive and readable.
+
+## 9.4 Game systems
+
+Implement when required:
+
+- Inventory.
 - Equipment.
-- Loot drops.
-- Item collection.
-- Reward generation.
-
-#### World
-
-- Level construction.
-- Terrain.
-- Asset placement.
-- Spawn points.
-- Navigation.
-- Boundaries.
+- Loot.
+- Quest systems.
+- Dialogue.
+- Skill trees.
+- Experience.
+- Level progression.
+- Crafting.
+- Interaction.
+- Objectives.
 - Checkpoints.
-- Procedural generation.
+- Save/load.
 
-Use seeded randomness when reproducibility is useful.
+Avoid implementing unnecessary systems outside the requested scope.
 
-### 11. Implement UI and Game Feedback
+---
 
-Implement relevant interfaces:
+# 10. Enemy AI and NPC Systems
+
+Build AI based on the complexity of the game.
+
+Support:
+
+- Finite State Machines.
+- Behavior Trees.
+- Utility AI.
+- Navigation graphs.
+- A* pathfinding.
+- Steering behaviors.
+- Perception.
+- Line of sight.
+- Aggro.
+- Patrol.
+- Combat decisions.
+- Fleeing.
+- Group behavior.
+
+Typical enemy states:
+
+```text
+IDLE
+  |
+  v
+PATROL
+  |
+  v
+DETECT PLAYER
+  |
+  v
+CHASE
+  |
+  v
+ATTACK
+  |
+  v
+RECOVER
+  |
+  v
+CHASE / RETURN
+```
+
+Ensure AI handles:
+
+- Target loss.
+- Navigation failure.
+- Blocked paths.
+- Attack cooldowns.
+- Death.
+- Stun.
+- Interrupted actions.
+- Invalid state transitions.
+
+Avoid unnecessary per-frame expensive AI calculations.
+
+---
+
+# 11. World and Level Systems
+
+Support different world-building approaches.
+
+## 11.1 Environment types
+
+- Open worlds.
+- Modular levels.
+- Dungeon environments.
+- Indoor environments.
+- Outdoor environments.
+- Procedural worlds.
+- Voxel worlds.
+- Low-poly worlds.
+- Realistic environments.
+- Stylized environments.
+
+## 11.2 World systems
+
+Implement when required:
+
+- Terrain.
+- Water.
+- Vegetation.
+- Buildings.
+- Modular environments.
+- Destructible objects.
+- Interactive objects.
+- Doors.
+- Elevators.
+- Platforms.
+- Environmental hazards.
+- Day/night cycles.
+- Weather.
+- Lighting transitions.
+- World streaming.
+
+## 11.3 World optimization
+
+Use:
+
+- Spatial partitioning.
+- Chunk loading.
+- Frustum culling.
+- LOD.
+- Instancing.
+- Occlusion techniques.
+- Level streaming.
+- Visibility management.
+
+Do not render or update everything when only a small portion of the world is relevant.
+
+---
+
+# 12. UI, HUD, and Menus
+
+Use HTML/CSS for complex interface elements when appropriate.
+
+Use Three.js rendering for world-space and 3D interface elements when justified.
+
+Support:
 
 - Main menu.
+- Pause menu.
+- Settings.
 - HUD.
 - Health and resource bars.
 - Inventory.
-- Interaction prompts.
-- Pause menu.
-- Settings.
-- Game over.
-- Victory screen.
-
-Use HTML and CSS overlays when appropriate.
+- Equipment.
+- Skill bar.
+- Quest tracker.
+- Minimap.
+- Dialogue.
+- Notifications.
+- Tooltips.
+- Damage numbers.
+- Loading screens.
 
 Keep UI state synchronized with gameplay state.
 
-Provide clear feedback for:
+Handle different screen sizes and aspect ratios.
 
-- Taking damage.
-- Dealing damage.
-- Collecting items.
-- Interacting with objects.
-- Enemy attacks.
-- Player death.
-- Objective completion.
+Separate UI rendering from gameplay logic.
 
-Consider game-feel techniques:
+---
 
-- Coyote time for platforming.
-- Hitstop for impactful attacks.
-- Impact frames.
-- Camera shake.
-- Anticipation and recovery.
-- Damage indicators.
-- Optimistic UI where appropriate.
-- Graceful degradation.
-- Progressive disclosure.
-- Clear information scent.
+# 13. Audio Systems
 
-Use these techniques only when they improve the game.
+Implement audio using appropriate browser APIs and Three.js audio capabilities.
 
-Keep effects configurable and avoid excessive visual noise.
+Support:
 
-### 12. Manage Asset and Entity Lifecycles
+- Background music.
+- Sound effects.
+- Spatial audio.
+- Environmental audio.
+- Footsteps.
+- Combat sounds.
+- UI sounds.
+- Audio mixing.
+- Volume settings.
+- Audio lifecycle.
 
-Create assets through their public factories.
+Avoid creating unnecessary audio objects every frame.
 
-Register entities with the appropriate systems.
+Respect browser autoplay restrictions.
 
-Ensure removed entities no longer update or collide.
+---
 
-Clean up:
+# 14. Visual Effects and Rendering Quality
 
-- Scene objects.
-- Event listeners.
-- Timers.
-- Physics bodies.
-- Animation controllers.
-- Owned geometries.
-- Owned materials.
-- Owned textures.
-- Renderer resources when shutting down.
+Use visual effects to reinforce gameplay and improve readability.
 
-Respect shared resource ownership.
+Support:
 
-Never dispose shared geometry or materials while other
-entities still use them.
+- Particle systems.
+- Trails.
+- Projectiles.
+- Explosions.
+- Magic effects.
+- Water effects.
+- Fog.
+- Bloom.
+- Color grading.
+- Outlines.
+- Screen-space effects.
+- Procedural shaders.
+- Custom ShaderMaterial.
 
-Support restarting the game without resource leaks.
+Consider the cost of post-processing and transparency.
 
-### 13. Optimize Empirically
+Provide configurable quality levels when necessary.
 
-Measure before optimizing.
+---
 
-Track relevant metrics:
+# 15. Game Architecture and Code Quality
 
-- Frame time.
-- FPS.
+Use modular architecture with explicit system boundaries.
+
+Example project structure:
+
+```text
+src/
+├── main.js
+├── game/
+│   ├── Game.js
+│   ├── GameLoop.js
+│   ├── GameState.js
+│   └── GameConfig.js
+├── engine/
+│   ├── Renderer.js
+│   ├── SceneManager.js
+│   ├── CameraManager.js
+│   ├── InputManager.js
+│   ├── AssetManager.js
+│   └── AudioManager.js
+├── entities/
+│   ├── Entity.js
+│   ├── Player.js
+│   ├── Enemy.js
+│   └── NPC.js
+├── systems/
+│   ├── PhysicsSystem.js
+│   ├── CombatSystem.js
+│   ├── AnimationSystem.js
+│   ├── AISystem.js
+│   ├── InteractionSystem.js
+│   └── SaveSystem.js
+├── world/
+│   ├── World.js
+│   ├── Level.js
+│   └── Environment.js
+├── assets/
+│   ├── manifest.js
+│   ├── models/
+│   ├── textures/
+│   ├── audio/
+│   └── animations/
+├── ui/
+│   ├── HUD.js
+│   ├── Menu.js
+│   └── Inventory.js
+└── utils/
+    ├── MathUtils.js
+    └── GameUtils.js
+```
+
+This is a reference structure, not a mandatory template.
+
+Adapt to the project's size and existing architecture.
+
+## Engineering requirements
+
+- Prefer clear ownership of state.
+- Avoid unnecessary global mutable state.
+- Avoid circular dependencies.
+- Avoid tightly coupled gameplay and rendering systems.
+- Use explicit lifecycle management.
+- Use composition for reusable behaviors.
+- Avoid giant manager classes.
+- Avoid unnecessary abstraction layers.
+- Avoid duplicated business rules.
+- Keep functions focused.
+- Preserve existing project conventions.
+
+---
+
+# 16. Performance Engineering
+
+Treat performance as an engineering requirement.
+
+## 16.1 Rendering optimization
+
+Evaluate:
+
 - Draw calls.
-- Triangle count.
-- Active entities.
-- Visible entities.
-- Geometry count.
-- Texture count.
-- Simulation update time.
-- Animation update time.
-- Collision processing time.
-- Memory growth.
+- Triangles.
+- GPU memory.
+- Texture memory.
+- Shader complexity.
+- Overdraw.
+- Shadow map cost.
+- Post-processing cost.
+- Material switching.
 
-Use renderer.info where appropriate.
+## 16.2 CPU optimization
 
-Consider:
+Evaluate:
 
-- Shared geometry and materials.
-- InstancedMesh.
-- Batched rendering.
+- Update loops.
+- Garbage collection.
+- Object allocations.
+- AI update frequency.
+- Physics calculations.
+- Raycasting frequency.
+- Animation updates.
+- Event processing.
+
+## 16.3 Optimization techniques
+
+Use when justified:
+
 - Object pooling.
+- Instancing.
+- LOD.
 - Spatial partitioning.
+- Batched updates.
 - Frustum culling.
-- Level of detail.
-- Chunked worlds.
-- Distance-based AI updates.
-- Reduced animation update frequency.
-- Avoiding unnecessary allocations.
-- Limiting expensive shadows.
-- Capping device pixel ratio.
+- Lazy loading.
+- Texture compression.
+- Geometry compression.
+- Worker-based processing.
+- Reduced update frequency.
+- Fixed timestep simulation.
 
-Preserve independently animated parts.
+Do not optimize blindly.
 
-Do not assume instancing automatically solves all
-animated-character performance problems.
+Measure before and after.
 
-Measure baseline and optimized results under the same
-representative workload.
+## 16.4 Performance targets
 
-Do not claim performance improvements without measurements.
+Establish realistic targets for:
 
-### 14. Test Gameplay and Verify Empirically
+- FPS.
+- Frame time.
+- Memory.
+- Loading time.
+- Draw calls.
+- Asset size.
 
-Run available build, type-check, lint, and test commands.
+A stable frame time is more important than an isolated high FPS measurement.
 
-Add focused tests for gameplay logic.
+---
 
-Verify relevant invariants:
+# 17. Testing and Quality Assurance
 
-- Health remains within valid bounds.
-- Dead entities cannot attack.
-- Removed entities cannot update.
-- Cooldowns cannot become invalid.
-- Inventory capacity is respected.
-- State transitions are valid.
-- Restart restores initial state.
-- Identical seeds reproduce generated worlds.
-- Movement is consistent across frame rates.
-- Resource disposal respects ownership.
+A feature is not complete merely because it compiles.
 
-Test boundary conditions and invalid transitions.
+Verify actual gameplay behavior.
 
-Use property-based tests when they provide meaningful
-coverage of gameplay invariants.
+## 17.1 Automated tests
 
-Add regression tests for discovered bugs.
+Use appropriate tests for:
 
-Test end-to-end gameplay when browser automation
-is available.
+- Game state transitions.
+- Movement.
+- Damage calculations.
+- Combat.
+- Cooldowns.
+- Inventory.
+- AI decisions.
+- Collision logic.
+- Save/load.
+- Asset loading.
+- Resource cleanup.
 
-Typical end-to-end scenario:
+Prefer testing pure gameplay logic independently of rendering.
 
-1. Start the game.
-2. Spawn the player.
-3. Move through the world.
-4. Encounter an enemy.
-5. Attack the enemy.
-6. Receive damage.
-7. Defeat the enemy.
-8. Collect a reward.
-9. Pause and resume.
-10. Restart the game.
+## 17.2 Integration tests
 
-Use only scenarios relevant to the implemented game.
+Verify:
 
-### 15. Visually Inspect the Game
+- Player and physics integration.
+- Animation and movement synchronization.
+- Combat and hit detection.
+- AI and navigation.
+- Asset and material loading.
+- UI and gameplay state.
+- Scene transitions.
 
-When browser or rendering tools are available:
+## 17.3 Visual verification
 
-- Launch the game.
-- Inspect the rendered scene.
-- Verify existing assets appear correctly.
-- Check asset scale and orientation.
-- Check animation transitions.
-- Check camera framing.
-- Check lighting and shadows.
-- Check collision alignment.
-- Check UI readability.
-- Check gameplay feedback.
-- Check performance during representative gameplay.
+Use browser automation or available visual inspection tools when possible.
 
-Fix visible issues.
+Inspect:
 
-If visual inspection is unavailable, state that explicitly.
+- Initial loading.
+- Gameplay scene.
+- Character positioning.
+- Animation quality.
+- Camera behavior.
+- Lighting.
+- Shadows.
+- Materials.
+- UI layout.
+- Responsive behavior.
+- Visual artifacts.
 
-Never claim visual verification without performing it.
+Do not claim visual verification when no actual visual inspection was performed.
 
-### 16. Self-Review and Deliver
+## 17.4 Gameplay verification
 
-Before completing:
+Test:
 
-- Review the implementation against requirements.
-- Check gameplay correctness.
-- Check state transitions.
-- Check lifecycle and resource cleanup.
-- Check integration with existing assets.
-- Check frame-rate independence.
-- Check performance bottlenecks.
-- Remove unnecessary abstractions.
-- Fix issues discovered during testing.
-- Confirm the project builds.
+- Can the player start playing?
+- Can the player move?
+- Are controls responsive?
+- Are collisions correct?
+- Can gameplay interactions work?
+- Do enemies behave correctly?
+- Can the player win or lose?
+- Can the game restart?
+- Does pausing work?
+- Are there runtime errors?
+- Are resources disposed correctly?
 
-Deliver:
+---
 
-1. Implemented gameplay features.
-2. Files created or modified.
-3. Existing assets integrated.
-4. Controls.
-5. Commands to run the game.
-6. Tests and verification results.
-7. Performance measurements, if available.
-8. Known limitations.
+# 18. Iterative Visual Refinement
 
-## Decision Rules
+Use an iterative implementation and inspection workflow.
 
-- Existing asset available: reuse it.
-- Missing asset: use `procedural-voxel-assets` if available.
-- Existing game system available: extend it.
-- New gameplay feature: integrate with existing lifecycle.
-- Static environment: consider batching and instancing.
-- Animated entity: preserve its animation hierarchy.
-- Complex collision: prefer simplified colliders.
-- Large world: consider spatial partitioning and chunks.
-- Random generation: use deterministic seeds where useful.
-- Bug fix: reproduce, fix, and add a regression test.
-- Performance task: measure before and after.
-- Single feature: avoid rebuilding the entire game.
-- New game: deliver a playable vertical slice first.
+```text
+REQUIREMENTS
+    |
+    v
+PROJECT INVESTIGATION
+    |
+    v
+TECHNICAL DESIGN
+    |
+    v
+IMPLEMENTATION
+    |
+    v
+RUN THE GAME
+    |
+    v
+VISUAL INSPECTION
+    |
+    v
+IDENTIFY DEFECTS
+    |
+    v
+REFINEMENT
+    |
+    v
+TESTING
+    |
+    v
+ACCEPTANCE
+```
 
-## Default Technical Choices
+Inspect the actual game rather than relying solely on code review.
 
-Unless the project specifies otherwise:
+Identify visual defects such as:
 
-- Three.js.
-- TypeScript.
-- Browser-based rendering.
-- Vite for a new project.
-- Y-up coordinate system.
-- +Z forward for asset-local orientation.
-- Delta-time-based movement and animation.
-- Procedural voxel assets.
-- Simple collision shapes.
-- Minimal external dependencies.
-- Existing asset factories.
-- HTML/CSS for HUD and menus.
+- Incorrect scale.
+- Floating objects.
+- Misaligned pivots.
+- Clipping.
+- Z-fighting.
+- Broken animation.
+- Poor lighting.
+- Texture issues.
+- Incorrect camera framing.
+- UI overlap.
+- Collision mismatch.
 
-Inspect existing conventions before applying defaults.
+Fix the underlying problem instead of applying arbitrary visual patches.
 
-## Completion Criteria
+Repeat until acceptance criteria are satisfied.
 
-The task is complete when:
+---
 
-- Requested gameplay is implemented.
-- Existing assets are integrated correctly.
-- The game is playable.
-- Controls and game states work.
-- Relevant tests have been executed.
-- Build verification has been performed.
-- Discovered issues have been addressed.
-- Performance has been measured where practical.
-- Remaining limitations are clearly reported.
+# 19. Asset and Game Integration Rules
 
-Do not stop at a plan or architecture proposal when
-the user requests implementation.
+When assets are created by another skill or tool:
+
+1. Do not recreate assets that already exist.
+2. Inspect the available assets first.
+3. Understand their format and hierarchy.
+4. Verify their scale and orientation.
+5. Identify animation and material dependencies.
+6. Integrate through reusable asset-loading infrastructure.
+7. Create collision proxies where needed.
+8. Verify visual appearance in the actual game.
+9. Optimize only after confirming the integration works.
+
+When an asset is missing:
+
+- Determine whether it can be generated procedurally.
+- Determine whether an existing asset can be reused.
+- Identify the required asset specification.
+- Use an appropriate external asset source when authorized.
+- Never silently replace a required asset with an unrelated placeholder.
+
+Keep asset production and game implementation as separate responsibilities unless explicitly requested otherwise.
+
+---
+
+# 20. Development Workflow
+
+Follow this workflow for substantial tasks.
+
+## Phase 1: Understand
+
+- Read project files.
+- Identify architecture.
+- Inspect existing assets.
+- Understand the requested behavior.
+- Identify constraints.
+
+## Phase 2: Plan
+
+- Define gameplay systems.
+- Identify dependencies.
+- Define system boundaries.
+- Plan asset integration.
+- Establish acceptance criteria.
+
+## Phase 3: Implement
+
+- Reuse existing infrastructure.
+- Implement incrementally.
+- Integrate assets.
+- Implement gameplay systems.
+- Keep the game runnable throughout development.
+
+## Phase 4: Execute
+
+- Run the project.
+- Exercise gameplay.
+- Inspect browser console.
+- Inspect runtime behavior.
+- Capture visual evidence when possible.
+
+## Phase 5: Refine
+
+- Fix defects.
+- Improve gameplay responsiveness.
+- Improve visual quality.
+- Improve performance.
+- Remove unnecessary code.
+
+## Phase 6: Verify
+
+- Run tests.
+- Run build checks.
+- Verify critical gameplay paths.
+- Verify asset loading.
+- Verify lifecycle cleanup.
+- Perform self-review.
+
+## Phase 7: Deliver
+
+Report:
+
+- What was implemented.
+- Important architecture decisions.
+- Assets integrated.
+- Gameplay features completed.
+- Tests and verification performed.
+- Known limitations.
+- How to run the game.
+
+Do not claim completion for unverified functionality.
+
+---
+
+# 21. Definition of Done
+
+A task is complete when its relevant acceptance criteria are met.
+
+- [ ] Existing architecture has been respected.
+- [ ] Three.js is used as the primary rendering engine.
+- [ ] Assets load correctly.
+- [ ] Asset transformations are correct.
+- [ ] Gameplay behavior works.
+- [ ] Animations work.
+- [ ] Physics and collision work where applicable.
+- [ ] UI reflects actual game state.
+- [ ] No critical runtime errors remain.
+- [ ] Resources are disposed correctly.
+- [ ] Relevant tests pass.
+- [ ] Performance is acceptable.
+- [ ] Visual inspection has been performed when possible.
+- [ ] Changes have been self-reviewed.
+- [ ] Delivery instructions are clear.
+
+---
+
+# 22. Important Decision Rules
+
+- Do not assume voxel art.
+- Do not assume Blender is the only modeling tool.
+- Do not assume all assets are GLB.
+- Do not force a particular game genre.
+- Do not force a particular camera perspective.
+- Do not force a particular physics engine.
+- Do not recreate existing assets unnecessarily.
+- Do not couple gameplay logic to imported model structures.
+- Do not confuse a rendering demo with a playable game.
+- Do not introduce unnecessary dependencies.
+- Do not rewrite working architecture without evidence.
+- Do not skip execution and verification.
+- Do not claim tests or visual inspections that were not performed.
+
+**The goal is to build complete games, not simply render 3D scenes.**

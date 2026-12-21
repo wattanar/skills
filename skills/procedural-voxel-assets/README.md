@@ -1,414 +1,351 @@
 # Procedural Voxel Assets
 
-A coding-agent skill for creating detailed, procedural, reusable, and game-ready voxel assets with Three.js.
+A procedural asset-generation skill for creating detailed, reusable, deterministic, and game-ready voxel assets for Three.js games.
 
-The skill helps an agent work as a voxel artist and technical artist, covering the complete asset-production pipeline:
+The skill focuses on producing high-quality voxel models through deliberate geometry construction, configurable voxel resolution, material design, optimization, and visual validation.
 
-- Asset design and reference analysis.
-- Primary, secondary, and tertiary geometry.
-- Detailed material and color design.
-- Asset-specific construction.
-- Seeded procedural generation.
-- Character and creature construction.
-- Weapons, armor, props, buildings, and environments.
-- Animation hierarchy and pivots.
-- Collision and interaction metadata.
-- Geometry optimization and resource management.
-- Multi-angle visual previews.
-- Iterative visual refinement.
-- Testing and quality validation.
+## Features
 
-The objective is to create assets that look intentionally designed rather than collections of randomly placed cubes.
-
----
-
-# Table of Contents
-
-- [Overview](#overview)
-- [Installation](#installation)
-- [How It Works](#how-it-works)
-- [Detailed Asset Production](#detailed-asset-production)
-- [Asset Detail Levels](#asset-detail-levels)
-- [Asset Categories](#asset-categories)
-- [Usage](#usage)
-- [Prompt Template](#prompt-template)
-- [Examples](#examples)
-- [Visual Validation](#visual-validation)
-- [Best Practices](#best-practices)
-- [Recommended Project Structure](#recommended-project-structure)
-- [Integration with Three.js Game Development](#integration-with-threejs-game-development)
-- [Quality Checklist](#quality-checklist)
-- [Troubleshooting](#troubleshooting)
+- Procedural voxel asset generation.
+- Detailed primary, secondary, and tertiary geometry.
+- Configurable asset dimensions and voxel resolution.
+- Voxel density presets.
+- Independent artistic detail levels.
+- Deterministic generation using seeds.
+- Reusable geometry and material systems.
+- Greedy meshing and geometry optimization.
+- Animation-ready hierarchy and pivots.
+- Collision metadata.
+- Visual preview and validation workflow.
+- Performance-aware asset construction.
 
 ---
 
-# Overview
+## Installation
 
-This skill is designed for coding agents working on Three.js games and procedural voxel asset libraries.
-
-It is useful for:
-
-- Minecraft-inspired games.
-- Voxel RPGs.
-- Voxel survival games.
-- Voxel roguelikes.
-- Low-poly and block-style games.
-- Procedural game asset generators.
-- Reusable Three.js asset libraries.
-
-## Core workflow
+Install the skill in your agent's skills directory:
 
 ```text
-        Asset Request
-              |
-              v
-      Analyze Design
-              |
-              v
-      Define Specification
-              |
-              v
-      Plan Geometry
-              |
-              v
-     Primary Geometry
-              |
-              v
-    Secondary Geometry
-              |
-              v
-     Tertiary Details
-              |
-              v
-    Materials and Colors
-              |
-              v
-     Animation / Metadata
-              |
-              v
-       Optimization
-              |
-              v
-      Render and Inspect
-              |
-              v
-      Visual Refinement
-              |
-              v
-       Quality Checks
-              |
-              v
-        Final Asset
+~/.agents/skills/procedural-voxel-assets/
+├── SKILL.md
+└── README.md
 ```
+
+If your coding agent uses a different skills directory, install it in the appropriate location.
 
 ---
 
-# Installation
+# 1. Core Concepts
 
-## Agent skill installation
+The asset generator uses three independent controls.
 
-Copy the skill directory into your agent's skill directory.
+| Control | Purpose | Example |
+|---|---|---|
+| Bounds | Physical dimensions | 4 × 4 × 4 units |
+| Density | Voxel grid resolution | 0.125 voxel size |
+| Detail Level | Artistic complexity | L0–L4 |
 
-```bash
-mkdir -p ~/.agents/skills/procedural-voxel-assets
+These controls must remain independent.
 
-cp SKILL.md ~/.agents/skills/procedural-voxel-assets/SKILL.md
+### Bounds
+
+Defines the intended physical size of an asset.
+
+```ts
+const bounds = {
+  width: 4,
+  height: 4,
+  depth: 4,
+};
 ```
 
-If you are using a repository-based skill collection:
+### Voxel Size
 
-```text
-your-project/
-└── .agents/
-    └── skills/
-        └── procedural-voxel-assets/
-            ├── SKILL.md
-            └── README.md
+Defines the physical dimensions of each voxel.
+
+```ts
+const voxelSize = 0.25;
 ```
 
-Follow your coding agent's skill discovery conventions if they differ.
+Smaller voxel sizes provide higher spatial resolution.
 
-## Verify installation
+### Density
 
-Ask your coding agent:
+Density represents voxel divisions per world unit.
 
-```text
-Show me the procedural-voxel-assets skill instructions.
+```ts
+const density = 1 / voxelSize;
 ```
 
-Or:
+For example, a voxel size of `0.25` means a density of `4` voxels per world unit.
 
-```text
-Use procedural-voxel-assets to create a detailed voxel treasure chest.
-```
+### Detail Level
 
-The agent should inspect the project and follow the skill workflow.
+Controls artistic complexity independently from voxel resolution.
+
+| Level | Name | Description |
+|---|---|---|
+| L0 | Blockout | Basic silhouette |
+| L1 | Simple | Primary geometry |
+| L2 | Standard | Primary and secondary geometry |
+| L3 | Detailed | Additional structural and surface details |
+| L4 | Premium | Rich surface refinement and distinctive features |
+
+A high-density asset does not automatically need a high detail level.
 
 ---
 
-# How It Works
+# 2. Voxel Density and Resolution Presets
 
-The skill uses a layered approach to asset construction.
+The skill provides five default resolution presets.
 
-## 1. Design analysis
+| Preset | Voxel Size | Density |
+|---|---:|---:|
+| Very Low | 1.0 | 1 |
+| Low | 0.5 | 2 |
+| Medium | 0.25 | 4 |
+| High | 0.125 | 8 |
+| Ultra | 0.0625 | 16 |
 
-Before writing code, the agent identifies:
+Values are expressed in world units and should be adapted to the project's scale.
 
-- Asset category.
-- Visual identity.
-- Dimensions.
-- Silhouette.
-- Materials.
-- Color palette.
-- Distinctive features.
-- Gameplay purpose.
-- Camera distance.
-- Detail budget.
+## Resolution Example
 
-When a reference image is supplied, the agent analyzes its shape, proportions, components, materials, and distinctive details.
+Consider an asset with dimensions of 4 × 4 × 4 world units.
 
-## 2. Geometry construction
+| Voxel Size | Grid Dimensions | Grid Capacity |
+|---:|---:|---:|
+| 1.0 | 4 × 4 × 4 | 64 |
+| 0.5 | 8 × 8 × 8 | 512 |
+| 0.25 | 16 × 16 × 16 | 4,096 |
+| 0.125 | 32 × 32 × 32 | 32,768 |
+| 0.0625 | 64 × 64 × 64 | 262,144 |
 
-The agent constructs assets in three layers.
+<text>Grid capacity is the maximum number of possible cells, not the number of occupied voxels or rendered primitives.</text>
 
-### Primary geometry
+## Choosing a Resolution
 
-The major shapes that establish the asset's silhouette.
+| Asset Type | Suggested Resolution |
+|---|---|
+| Large buildings | Low–Medium |
+| Small environmental props | Medium |
+| Characters | Medium–High |
+| Weapons | Medium–High |
+| Armor | High |
+| Small decorative objects | High–Ultra |
+| Terrain chunks | Project-dependent |
+
+These are starting points, not strict requirements. Choose resolution based on the asset's physical size, gameplay camera distance, and performance budget.
+
+---
+
+# 3. Configuration API
+
+Example TypeScript configuration:
+
+```ts
+type VoxelDensityPreset =
+  | "very-low"
+  | "low"
+  | "medium"
+  | "high"
+  | "ultra";
+
+interface VoxelAssetConfig {
+  bounds: {
+    width: number;
+    height: number;
+    depth: number;
+  };
+
+  voxelSize?: number;
+  density?: VoxelDensityPreset | number;
+
+  detailLevel?: 0 | 1 | 2 | 3 | 4;
+
+  seed?: number;
+
+  materials?: Record<string, THREE.Material>;
+
+  enableShadows?: boolean;
+  enableCollision?: boolean;
+}
+```
+
+The actual implementation may use a different type structure depending on the existing project.
+
+## Configuration Precedence
+
+Resolve configuration in this order:
+
+1. Explicit `voxelSize`.
+2. Explicit numeric density.
+3. Named density preset.
+4. Default medium resolution.
+
+The explicit voxel size takes precedence when both voxel size and density are provided.
+
+Do not accept zero, negative, `NaN`, or infinite values.
+
+## Example: Medium Resolution
+
+```ts
+const chestConfig = {
+  bounds: {
+    width: 4,
+    height: 3,
+    depth: 3,
+  },
+
+  voxelSize: 0.25,
+  detailLevel: 3,
+  seed: 12345,
+};
+```
+
+## Example: High Density Preset
+
+```ts
+const chestConfig = {
+  bounds: {
+    width: 4,
+    height: 3,
+    depth: 3,
+  },
+
+  density: "high",
+  detailLevel: 4,
+  seed: 12345,
+};
+```
+
+## Example: Custom Density
+
+```ts
+const chestConfig = {
+  bounds: {
+    width: 4,
+    height: 3,
+    depth: 3,
+  },
+
+  density: 10,
+  detailLevel: 3,
+  seed: 12345,
+};
+```
+
+Custom numeric density means 10 voxel divisions per world unit.
+
+---
+
+# 4. Asset Construction Pipeline
+
+Every asset should follow this production pipeline.
+
+```text
+Design Analysis
+      |
+      v
+Primary Geometry
+      |
+      v
+Secondary Geometry
+      |
+      v
+Tertiary Details
+      |
+      v
+Material and Color Design
+      |
+      v
+Density and Resolution Validation
+      |
+      v
+Geometry Optimization
+      |
+      v
+Visual Preview
+      |
+      v
+Testing and Refinement
+      |
+      v
+Game-Ready Asset
+```
+
+## Primary Geometry
+
+Build the silhouette and overall proportions.
 
 Examples:
 
 - Character body.
-- Building walls.
+- Creature torso.
+- Building structure.
 - Weapon blade.
 - Tree trunk.
-- Chest body.
+- Container body.
 
-### Secondary geometry
+## Secondary Geometry
 
-The structural elements that make the asset visually complete.
+Build the structural components.
 
 Examples:
 
 - Armor plates.
-- Window frames.
-- Weapon guards.
-- Roof supports.
-- Hinges and handles.
+- Clothing.
+- Weapon handles.
+- Roof sections.
+- Windows.
+- Branches.
+- Structural supports.
 
-### Tertiary geometry
+## Tertiary Geometry
 
-The small details that improve visual richness.
+Add deliberate surface details.
 
 Examples:
 
-- Bolts.
 - Rivets.
-- Cracks.
-- Scratches.
-- Wood grain.
-- Engravings.
+- Bolts.
+- Seams.
+- Straps.
 - Decorations.
+- Damage.
+- Highlights.
+- Small protrusions.
 
-## 3. Material and color design
-
-The agent creates a coherent palette using:
-
-- Base colors.
-- Shadow colors.
-- Highlight colors.
-- Accent colors.
-- Material-specific variation.
-- Wear and damage.
-
-## 4. Technical implementation
-
-The asset should be:
-
-- Modular.
-- Reusable.
-- Deterministic.
-- Compatible with the existing Three.js project.
-- Suitable for animation when required.
-- Optimized for runtime use.
-- Properly cleaned up when disposed.
-
-## 5. Visual validation
-
-The agent renders the asset, inspects it from multiple angles, identifies problems, and improves it.
-
-A successful build is not sufficient evidence of visual quality.
+Details should improve readability rather than introduce unnecessary visual noise.
 
 ---
 
-# Detailed Asset Production
-
-The most important feature of this skill is its three-layer detail hierarchy.
-
-<details>
-<summary>Primary geometry — silhouette</summary>
-
-Establish the overall shape and proportions.
-
-Questions:
-
-- Is the asset recognizable from its silhouette?
-- Are the proportions correct?
-- Are the major components present?
-- Does the shape communicate the asset's identity?
-
-</details>
-
-<details>
-<summary>Secondary geometry — structure</summary>
-
-Add construction elements and functional components.
-
-Questions:
-
-- Does the asset look structurally complete?
-- Are the major components visually separated?
-- Are there sufficient layers and depth?
-- Do the details explain how the object is constructed?
-
-</details>
-
-<details>
-<summary>Tertiary geometry — fine details</summary>
-
-Add small details that improve material identity and personality.
-
-Questions:
-
-- Are there meaningful surface details?
-- Are materials visually distinguishable?
-- Are distinctive features easy to identify?
-- Do small details remain readable at gameplay distance?
-
-</details>
-
-## Example: Treasure chest
-
-```text
-Treasure Chest
-│
-├── Primary Geometry
-│   ├── Main Body
-│   └── Lid
-│
-├── Secondary Geometry
-│   ├── Metal Frame
-│   ├── Front Lock
-│   ├── Side Hinges
-│   └── Bottom Supports
-│
-└── Tertiary Geometry
-    ├── Metal Rivets
-    ├── Wood Grain
-    ├── Edge Wear
-    ├── Decorative Patterns
-    └── Lock Details
-```
-
-The agent should prioritize visual quality rather than simply adding more blocks.
-
----
-
-# Asset Detail Levels
-
-Use the following detail levels to control asset complexity.
-
-| Level | Description | Typical use |
-|---|---|---|
-| L0 | Minimal geometry | Background decoration |
-| L1 | Basic structure and some variation | Common props |
-| L2 | Complete structure and moderate details | Standard gameplay assets |
-| L3 | Rich geometry and detailed materials | Important objects and characters |
-| L4 | Maximum practical detail | Bosses, hero assets, landmarks |
-
-## Recommended detail allocation
-
-| Asset | Recommended level |
-|---|---|
-| Small rock | L0–L1 |
-| Tree | L1–L3 |
-| Wooden crate | L1–L2 |
-| Treasure chest | L2–L3 |
-| Sword | L2–L3 |
-| Player character | L3 |
-| Boss monster | L3–L4 |
-| Main building | L3–L4 |
-| Background building | L1–L2 |
-
-These are starting points. Actual complexity depends on gameplay camera distance and performance requirements.
-
----
-
-# Asset Categories
-
-The skill supports the following asset categories.
+# 5. Supported Asset Categories
 
 ## Characters
 
-- Player characters.
+- Humanoid characters.
 - NPCs.
-- Warriors.
-- Mages.
-- Archers.
-- Merchants.
-- Villagers.
-- Skeletons.
-- Knights.
+- Player characters.
+- Armor and clothing.
+- Equipment and accessories.
 
-Expected details:
+## Creatures
 
-- Head and face.
-- Body proportions.
-- Clothing.
-- Armor.
-- Accessories.
-- Limbs and joints.
-- Animation pivots.
-
-## Creatures and Monsters
-
-- Goblins.
-- Golems.
-- Skeletons.
-- Slimes.
-- Dragons.
-- Wolves.
-- Zombies.
-- Boss monsters.
-
-Expected details:
-
-- Body structure.
-- Head and facial features.
-- Limbs.
-- Claws and horns.
-- Surface patterns.
-- Distinctive silhouette.
+- Monsters.
+- Animals.
+- Bosses.
+- Fantasy creatures.
+- Mechanical creatures.
 
 ## Weapons
 
 - Swords.
 - Axes.
-- Hammers.
 - Spears.
 - Bows.
-- Daggers.
-- Shields.
-- Staves.
-
-Expected details:
-
-- Main weapon body.
-- Handle.
-- Grip.
-- Guard.
-- Pommel.
-- Material transitions.
-- Decorative details.
+- Two-handed weapons.
+- Magical weapons.
 
 ## Armor
 
@@ -417,858 +354,406 @@ Expected details:
 - Gloves.
 - Boots.
 - Shields.
-- Shoulder armor.
-- Leg armor.
-
-Expected details:
-
-- Layered armor plates.
-- Joints.
-- Straps.
-- Fasteners.
-- Edge trims.
-- Material variation.
-
-## Props and Furniture
-
-- Treasure chests.
-- Barrels.
-- Crates.
-- Tables.
-- Chairs.
-- Lamps.
-- Bookshelves.
-- Workbenches.
-- Containers.
-
-Expected details:
-
-- Main structure.
-- Functional components.
-- Supports.
-- Handles.
-- Hinges.
-- Surface patterns.
-- Wear.
+- Accessories.
 
 ## Buildings
 
 - Houses.
-- Castles.
 - Towers.
+- Castles.
 - Shops.
-- Blacksmiths.
-- Temples.
 - Dungeons.
-- Ruins.
+- Environmental structures.
 
-Expected details:
+## Props
 
-- Foundation.
-- Walls.
-- Structural supports.
-- Roof.
-- Doors.
-- Windows.
-- Trims.
-- Decorations.
+- Chests.
+- Barrels.
+- Crates.
+- Furniture.
+- Containers.
+- Interactive objects.
 
-## Vegetation and Environment
+## Vegetation
 
 - Trees.
 - Bushes.
-- Flowers.
 - Grass.
+- Flowers.
+- Plants.
+
+## Terrain
+
+- Ground.
 - Rocks.
-- Mushrooms.
-- Terrain.
-- Water features.
+- Cliffs.
+- Mountains.
+- Terrain chunks.
 - Environmental decorations.
 
-Expected details:
-
-- Natural silhouette.
-- Surface variation.
-- Material differences.
-- Controlled procedural variation.
-- Environmental integration.
-
-## Consumables and Items
-
-- Potions.
-- Food.
-- Gems.
-- Coins.
-- Scrolls.
-- Keys.
-- Materials.
-- Quest items.
-
-Expected details:
-
-- Recognizable shape.
-- Main body.
-- Color identity.
-- Material differentiation.
-- Distinctive markings.
-
 ---
 
-# Usage
+# 6. Geometry and Performance Optimization
 
-Use direct prompts that specify the asset, visual style, complexity, and intended use.
+Higher resolution increases the potential number of voxel cells.
 
-## Basic usage
+Doubling resolution along all three axes increases grid capacity by approximately 8×.
 
-```text
-Use procedural-voxel-assets.
+Use these techniques:
 
-Create a voxel treasure chest using Three.js.
-
-Requirements:
-- Minecraft-inspired voxel style.
-- Wooden body with metal reinforcement.
-- Detailed lid and locking mechanism.
-- Material and color variation.
-- Reusable asset factory.
-```
-
-## Detailed usage
-
-```text
-Use procedural-voxel-assets.
-
-Create a highly detailed voxel blacksmith workstation.
-
-Visual style:
-- Fantasy RPG.
-- Minecraft-inspired voxel geometry.
-- Rich material variation.
-
-Requirements:
-- Detailed wooden workbench.
-- Metal reinforcement.
-- Anvil.
-- Hammer.
-- Tools.
-- Storage shelves.
-- Small decorations.
-- Visible structural layers.
-- Consistent voxel dimensions.
-
-Technical:
-- Three.js.
-- Modular components.
-- Reusable materials.
-- Seeded procedural variation.
-- Optimized static geometry.
-- Appropriate collision metadata.
-
-Validation:
-- Render front, side, and three-quarter views.
-- Inspect geometry and material separation.
-- Refine visual defects.
-- Run applicable checks.
-```
-
----
-
-# Prompt Template
-
-Use this template when requesting a new asset.
-
-```text
-Use procedural-voxel-assets.
-
-Create: [ASSET NAME]
-
-Category:
-[Character / Creature / Weapon / Armor / Prop / Building / Environment]
-
-Visual style:
-[Minecraft / Fantasy RPG / Retro Voxel / Custom]
-
-Design reference:
-[Reference image, description, or none]
-
-Gameplay purpose:
-[Decoration / Interactive / Combat / Equipment / Environment]
-
-Dimensions:
-[Width x Height x Depth]
-
-Voxel scale:
-[Desired voxel size]
-
-Detail level:
-[L0 / L1 / L2 / L3 / L4]
-
-Materials:
-[List materials]
-
-Color palette:
-[List colors or describe the palette]
-
-Required features:
-- [Feature 1]
-- [Feature 2]
-- [Feature 3]
-
-Animation:
-[None / List required animations]
-
-Collision:
-[None / Box / Capsule / Custom]
-
-Technical requirements:
-- Three.js.
-- Modular asset construction.
-- Reusable geometry and materials.
-- Deterministic procedural generation.
-- Appropriate geometry optimization.
-- Resource disposal.
-
-Visual validation:
-- Render multiple viewpoints.
-- Inspect silhouette and proportions.
-- Inspect structural and fine details.
-- Inspect material and color separation.
-- Fix visual defects.
-- Report validation results.
-```
-
----
-
-# Examples
-
-## 1. Voxel Warrior
-
-```text
-Use procedural-voxel-assets.
-
-Create a highly detailed voxel fantasy warrior.
-
-Design:
-- Heavy medieval armor.
-- Large shoulder plates.
-- Detailed helmet.
-- Metal chest plate.
-- Leather belt.
-- Armored gloves.
-- Heavy boots.
-- Two-handed sword.
-
-Detail:
-- Layered armor.
-- Metal highlights.
-- Rivets.
-- Engravings.
-- Leather straps.
-- Distinctive silhouette.
-
-Technical:
-- Modular body parts.
-- Separate animation pivots.
-- Weapon attachment point.
-- Character dimensions.
-- Collision metadata.
-- Reusable materials.
-
-Render and inspect multiple angles.
-```
-
-## 2. Goblin Creature
-
-```text
-Use procedural-voxel-assets.
-
-Create a highly detailed voxel goblin.
-
-Design:
-- Large pointed ears.
-- Distinctive nose.
-- Expressive eyes.
-- Green skin.
-- Small body.
-- Long arms.
-- Leather equipment.
-- Improvised weapon.
-
-Include:
-- Primary body geometry.
-- Secondary facial and body structures.
-- Tertiary skin details and accessories.
-- Controlled asymmetry.
-- Material variation.
-
-Prepare a hierarchy suitable for idle and walking animations.
-```
-
-## 3. Stone Golem
-
-```text
-Use procedural-voxel-assets.
-
-Create a detailed voxel stone golem.
-
-Design:
-- Massive body.
-- Large shoulders.
-- Heavy arms.
-- Thick legs.
-- Stone head.
-- Glowing eyes.
-- Cracked stone surfaces.
-- Ancient runes.
-
-Requirements:
-- Irregular stone blocks.
-- Layered body construction.
-- Material variation.
-- Visible cracks.
-- Glowing eye details.
-- Separate body pivots.
-- Collision metadata.
-
-Use L4 detail.
-```
-
-## 4. Fantasy Tree
-
-```text
-Use procedural-voxel-assets.
-
-Create a procedural voxel fantasy tree.
-
-Requirements:
-- Detailed trunk.
-- Multiple branches.
-- Layered foliage clusters.
-- Natural irregular silhouette.
-- Several green shades.
-- Exposed roots.
-- Controlled random variation.
-
-Technical:
-- Seeded generation.
-- Configurable height.
-- Configurable foliage density.
-- Reusable materials.
-- Optimized static geometry.
-
-Generate several variations using different seeds.
-```
-
-## 5. Treasure Chest
-
-```text
-Use procedural-voxel-assets.
-
-Create a highly detailed voxel treasure chest.
-
-Requirements:
-- Wooden body.
-- Rounded stepped lid.
-- Metal reinforcement.
-- Decorative lock.
-- Hinges.
-- Rivets.
-- Wood grain.
-- Edge wear.
-- Gold details.
-
-Technical:
-- Separate lid pivot.
-- Closed and open states.
-- Interaction point.
-- Collision metadata.
-- Reusable asset factory.
-
-Render closed and open versions.
-```
-
-## 6. Fantasy Cottage
-
-```text
-Use procedural-voxel-assets.
-
-Create a detailed voxel fantasy cottage.
-
-Requirements:
-- Stone foundation.
-- Wooden walls.
-- Stepped roof.
-- Chimney.
-- Windows.
-- Door.
-- Wooden beams.
-- Roof trim.
-- Exterior decorations.
-- Small environmental props.
-
-Use layered construction and material variation.
-
-Optimize static geometry and provide a suitable collision layout.
-```
-
-## 7. Potion
-
-```text
-Use procedural-voxel-assets.
-
-Create a detailed voxel health potion.
-
-Requirements:
-- Recognizable bottle shape.
-- Glass body.
-- Red liquid.
-- Bottle neck.
-- Cork.
-- Liquid level.
-- Small decorative details.
-- Material differentiation.
-
-Keep the silhouette readable at small gameplay size.
-```
-
-## 8. Blacksmith Workshop
-
-```text
-Use procedural-voxel-assets.
-
-Create a detailed voxel blacksmith workshop.
-
-Include:
-- Anvil.
-- Furnace.
-- Workbench.
-- Hammer.
-- Weapons.
-- Storage shelves.
-- Barrels.
-- Tools.
-- Chimney.
-- Interior decorations.
-
-Use different materials:
-- Stone.
-- Wood.
-- Metal.
-- Coal.
-- Fire.
-
-Create modular components that can be reused in other environments.
-```
-
----
-
-# Quick Prompts
-
-Short prompts for common tasks.
-
-### Create a detailed asset
-
-```text
-Create a highly detailed voxel [ASSET] using procedural-voxel-assets.
-Use primary, secondary, and tertiary geometry layers.
-Add material-specific details and a coherent color palette.
-Render multiple angles, inspect, and refine.
-```
-
-### Improve an existing asset
-
-```text
-Use procedural-voxel-assets.
-
-Inspect the existing [ASSET].
-Identify weak geometry, missing structures, poor proportions, and flat materials.
-Improve the asset without breaking its existing API or behavior.
-Render and compare the result.
-```
-
-### Create asset variations
-
-```text
-Use procedural-voxel-assets.
-
-Generate 5 visually distinct variations of [ASSET].
-Use deterministic seeds.
-Preserve the asset's identity while varying shape, colors, and decorations.
-```
-
-### Add more detail
-
-```text
-Use procedural-voxel-assets.
-
-Increase the visual quality of [ASSET].
-
-Prioritize:
-1. Silhouette.
-2. Structural layers.
-3. Material separation.
-4. Surface details.
-5. Decorations.
-
-Do not add random geometry just to increase cube count.
-```
-
-### Optimize an asset
-
-```text
-Use procedural-voxel-assets.
-
-Profile and optimize [ASSET].
-Inspect mesh count, draw calls, geometry, and material reuse.
-Preserve visual quality and animation behavior.
-Measure improvements where possible.
-```
-
-### Add animation
-
-```text
-Use procedural-voxel-assets.
-
-Prepare [ASSET] for animation.
-Create appropriate pivots and separate animated components.
-Implement [ANIMATION].
-Preserve existing geometry and hierarchy conventions.
-```
-
----
-
-# Visual Validation
-
-Visual inspection is a required part of high-quality asset production.
-
-## Recommended viewpoints
-
-| View | What to inspect |
+| Technique | Purpose |
 |---|---|
-| Front | Silhouette and proportions |
-| Three-quarter | Overall shape and depth |
-| Side | Thickness and structural construction |
-| Rear | Missing or unfinished geometry |
-| Top | Surface layout and structure |
+| Sparse voxel storage | Store occupied cells only |
+| Surface extraction | Generate visible surfaces |
+| Greedy meshing | Merge compatible adjacent faces |
+| Instancing | Reuse repeated geometry |
+| Shared materials | Reduce material duplication |
+| Geometry merging | Reduce unnecessary draw calls |
+| Frustum culling | Avoid rendering invisible objects |
+| Level of detail | Reduce complexity at distance |
 
-## Visual refinement priorities
+## Important Rules
 
-```text
-Priority 1: Silhouette
-Priority 2: Proportions
-Priority 3: Structural completeness
-Priority 4: Material differentiation
-Priority 5: Fine details
-Priority 6: Small decorative improvements
-```
-
-Do not spend time refining tiny surface details while the overall shape is still incorrect.
-
-## Visual validation requirements
-
-The agent should:
-
-1. Load the asset into a Three.js preview scene.
-2. Configure appropriate camera and lighting.
-3. Render relevant viewpoints.
-4. Inspect the rendered output.
-5. Identify defects.
-6. Modify the asset.
-7. Render again.
-8. Confirm the relevant quality gates.
-
-If a renderer or screenshot workflow is unavailable, report that visual inspection could not be performed. Do not pretend that it passed.
-
----
-
-# Best Practices
-
-## Geometry
-
-- Establish the silhouette before detailing.
-- Keep voxel dimensions consistent.
-- Use stepped shapes for voxel-style slopes.
-- Use depth to separate components.
-- Avoid unnecessary internal faces.
-- Avoid z-fighting and coplanar surfaces.
-- Avoid excessive individual meshes.
-- Reuse geometry helpers.
-
-## Materials
-
-- Use deliberate color palettes.
-- Separate materials visually.
-- Use highlights and shadows.
-- Add variation based on material properties.
-- Avoid random colors without design intent.
-- Reuse materials whenever possible.
-
-## Procedural generation
-
-- Use deterministic seeds.
-- Expose useful parameters.
-- Validate parameter ranges.
-- Keep generated assets reproducible.
-- Use controlled variation.
-- Avoid global random state.
-
-## Performance
-
+- Do not create one independent `THREE.Mesh` for every voxel unless required.
+- Avoid generating invisible internal faces.
+- Avoid allocating a full dense grid for sparse assets.
 - Reuse materials and geometry.
-- Instance repeated objects.
-- Merge static geometry where beneficial.
-- Keep animated components separate.
-- Avoid unnecessary per-frame allocations.
-- Manage resource ownership.
-- Dispose of resources correctly.
-
-## Visual quality
-
-- Prioritize silhouette and proportions.
-- Add structural details before small decorations.
-- Avoid noisy surfaces.
-- Ensure details remain readable.
-- Inspect the asset from multiple angles.
-- Refine the most visible defects first.
+- Use appropriate collision primitives.
+- Measure performance instead of assuming optimization is effective.
 
 ---
 
-# Recommended Project Structure
+# 7. Deterministic Generation
 
-Adapt this structure to the existing project.
+Every procedural generator should support a seed.
 
-```text
-src/
-├── assets/
-│   ├── voxel/
-│   │   ├── characters/
-│   │   │   ├── warrior.ts
-│   │   │   ├── goblin.ts
-│   │   │   └── golem.ts
-│   │   │
-│   │   ├── creatures/
-│   │   │   └── slime.ts
-│   │   │
-│   │   ├── weapons/
-│   │   │   ├── sword.ts
-│   │   │   └── axe.ts
-│   │   │
-│   │   ├── armor/
-│   │   │   └── helmet.ts
-│   │   │
-│   │   ├── props/
-│   │   │   ├── chest.ts
-│   │   │   ├── barrel.ts
-│   │   │   └── crate.ts
-│   │   │
-│   │   ├── buildings/
-│   │   │   └── cottage.ts
-│   │   │
-│   │   └── environment/
-│   │       ├── tree.ts
-│   │       └── rock.ts
-│   │
-│   ├── materials/
-│   │   ├── wood.ts
-│   │   ├── stone.ts
-│   │   ├── metal.ts
-│   │   └── foliage.ts
-│   │
-│   └── helpers/
-│       ├── voxel-builder.ts
-│       ├── geometry-utils.ts
-│       ├── palette.ts
-│       ├── seeded-random.ts
-│       └── asset-utils.ts
-│
-├── scenes/
-│   └── asset-preview.ts
-│
-└── tests/
-    └── voxel-assets/
+```ts
+const config = {
+  bounds: {
+    width: 4,
+    height: 3,
+    depth: 3,
+  },
+
+  voxelSize: 0.25,
+  detailLevel: 3,
+  seed: 12345,
+};
 ```
 
-This is a suggested structure, not a requirement. Follow existing project architecture whenever possible.
+Identical configuration and seed should produce identical geometry.
+
+Use deterministic random generation for:
+
+- Surface variation.
+- Color variation.
+- Vegetation.
+- Damage patterns.
+- Decorative details.
+
+Avoid uncontrolled global randomness.
 
 ---
 
-# Integration with Three.js Game Development
+# 8. Animation and Collision
 
-This skill focuses on asset creation and technical asset quality.
+Game-ready assets should support animation and interaction where appropriate.
 
-A separate `threejs-game-development` skill can consume these assets and implement gameplay.
+Example hierarchy:
 
-| Responsibility | Skill |
-|---|---|
-| Procedural voxel geometry | procedural-voxel-assets |
-| Character asset construction | procedural-voxel-assets |
-| Weapon and armor construction | procedural-voxel-assets |
-| Building and prop generation | procedural-voxel-assets |
-| Material and palette design | procedural-voxel-assets |
-| Asset animation pivots | procedural-voxel-assets |
-| Collision metadata | procedural-voxel-assets |
-| Geometry optimization | procedural-voxel-assets |
-| Player controls | threejs-game-development |
-| Combat system | threejs-game-development |
-| Enemy AI | threejs-game-development |
-| Inventory | threejs-game-development |
-| Quest and progression | threejs-game-development |
-| Game loop and state | threejs-game-development |
-| Runtime asset integration | threejs-game-development |
+```text
+Chest
+├── StaticBody
+├── LidPivot
+│   └── Lid
+├── Hinges
+└── Lock
+```
 
-The asset skill should expose reusable assets with predictable dimensions, hierarchy, metadata, and lifecycle behavior.
+Keep rendering geometry separate from collision geometry.
 
-The game-development skill should integrate them into gameplay without duplicating asset-generation logic.
+Use meaningful pivots for:
+
+- Rotation.
+- Animation.
+- Equipment attachment.
+- Interaction.
+- Physics integration.
+
+Prefer simple collision shapes rather than detailed render meshes.
 
 ---
 
-# Quality Checklist
+# 9. Visual Validation
+
+Visual validation is mandatory for important assets.
+
+Inspect:
+
+- Front view.
+- Side view.
+- Back view.
+- Three-quarter view.
+- Gameplay camera distance.
+
+Check:
+
+- Silhouette readability.
+- Overall proportions.
+- Voxel consistency.
+- Resolution and physical dimensions.
+- Material separation.
+- Surface details.
+- Unintended gaps.
+- Floating geometry.
+- Internal faces.
+- Collision alignment.
+- Rendering performance.
+
+Use this iteration cycle:
+
+```text
+Generate
+   |
+   v
+Render
+   |
+   v
+Inspect
+   |
+   v
+Identify Problems
+   |
+   v
+Refine
+   |
+   v
+Validate Again
+```
+
+Never claim visual validation has succeeded unless the asset has actually been rendered and inspected.
+
+---
+
+# 10. Suggested Project Structure
+
+```text
+voxel/
+├── core/
+│   ├── VoxelAssetConfig.ts
+│   ├── VoxelGrid.ts
+│   ├── VoxelBounds.ts
+│   ├── VoxelDensity.ts
+│   ├── VoxelMaterial.ts
+│   └── SeededRandom.ts
+│
+├── geometry/
+│   ├── VoxelBuilder.ts
+│   ├── GreedyMesher.ts
+│   ├── SurfaceExtractor.ts
+│   └── GeometryMerger.ts
+│
+├── assets/
+│   ├── characters/
+│   ├── creatures/
+│   ├── weapons/
+│   ├── armor/
+│   ├── buildings/
+│   ├── props/
+│   ├── vegetation/
+│   └── terrain/
+│
+└── preview/
+    ├── AssetPreview.ts
+    └── AssetInspector.ts
+```
+
+This is a suggested structure. Follow existing project conventions when they differ.
+
+---
+
+# 11. Example Prompts
+
+Use these prompts when working with the skill.
+
+### Detailed Voxel Chest
+
+```text
+Create a detailed voxel chest.
+
+Dimensions: 4 × 3 × 3 world units
+Density: High
+Voxel Size: 0.125
+Detail Level: L4
+Seed: 12345
+
+Requirements:
+- Strong silhouette.
+- Layered wooden construction.
+- Metal reinforcement.
+- Detailed hinges and lock.
+- Consistent voxel dimensions.
+- Separate lid pivot for animation.
+- Collision metadata.
+- Optimized geometry.
+- Render and inspect from multiple angles.
+```
+
+### Voxel Character
+
+```text
+Create a game-ready voxel warrior.
+
+Dimensions: 1.5 × 2.5 × 1 world units
+Density: Medium
+Detail Level: L4
+Seed: 12345
+
+Requirements:
+- Readable humanoid silhouette.
+- Layered armor.
+- Detailed helmet.
+- Two-handed weapon attachment point.
+- Separate animated body parts.
+- Consistent materials.
+- Optimized geometry.
+```
+
+### Voxel Building
+
+```text
+Create a detailed voxel medieval blacksmith building.
+
+Dimensions: 12 × 10 × 8 world units
+Density: Medium
+Detail Level: L3
+Seed: 12345
+
+Requirements:
+- Recognizable architectural silhouette.
+- Layered roof construction.
+- Door and windows.
+- Chimney.
+- Blacksmith decorations.
+- Collision boundaries.
+- Optimized repeated geometry.
+```
+
+---
+
+# 12. Quality Checklist
 
 Before considering an asset complete:
 
-## Design
+### Design
 
-- [ ] Asset category and purpose are clear.
-- [ ] Reference or design specification has been analyzed.
-- [ ] Silhouette and proportions are established.
-- [ ] Detail budget matches the asset's importance.
+- [ ] Recognizable silhouette.
+- [ ] Correct proportions.
+- [ ] Primary geometry established.
+- [ ] Secondary geometry added.
+- [ ] Tertiary details are purposeful.
+- [ ] Coherent material palette.
 
-## Geometry
+### Density and Resolution
 
-- [ ] Primary geometry is complete.
-- [ ] Secondary geometry is complete.
-- [ ] Tertiary details are intentional.
-- [ ] Voxel scale is consistent.
-- [ ] No unintended gaps or floating geometry.
-- [ ] No accidental z-fighting.
+- [ ] Bounds are configurable.
+- [ ] Voxel size is configurable.
+- [ ] Density presets are supported.
+- [ ] Custom numeric density is supported.
+- [ ] Grid dimensions are calculated correctly.
+- [ ] Boundary-cell policy is documented.
+- [ ] Detail level is independent of density.
+- [ ] Invalid configurations are rejected.
 
-## Materials
+### Technical
 
-- [ ] Coherent color palette.
-- [ ] Distinguishable materials.
-- [ ] Appropriate highlights and shadows.
-- [ ] Controlled surface variation.
-- [ ] No unnecessary random colors.
-
-## Technical
-
-- [ ] Reusable construction.
-- [ ] Deterministic generation where applicable.
+- [ ] Deterministic generation.
+- [ ] Reusable generator API.
+- [ ] Consistent world coordinates.
 - [ ] Correct hierarchy and pivots.
-- [ ] Appropriate collision metadata.
-- [ ] Resource disposal.
-- [ ] Geometry and material optimization.
+- [ ] Collision metadata where needed.
+- [ ] No unnecessary internal faces.
+- [ ] Shared materials and geometry.
+- [ ] Correct resource disposal.
 
-## Validation
+### Validation
 
-- [ ] Asset renders correctly.
-- [ ] Front view inspected.
-- [ ] Three-quarter view inspected.
-- [ ] Side view inspected.
-- [ ] Rear or top view inspected when relevant.
-- [ ] Visual defects corrected.
-- [ ] Relevant tests executed.
-- [ ] Unverified checks reported honestly.
+- [ ] Configuration tests pass.
+- [ ] Geometry tests pass.
+- [ ] Visual preview inspected.
+- [ ] Performance measured.
+- [ ] Known limitations documented.
 
 ---
 
-# Troubleshooting
+# 13. Troubleshooting
 
-## Asset looks too simple
+| Problem | Likely Cause | Recommended Action |
+|---|---|---|
+| Asset looks too blocky | Resolution too low | Reduce voxel size |
+| Asset looks noisy | Excessive tertiary detail | Reduce detail level or remove unnecessary details |
+| Asset dimensions are incorrect | Grid rounding or boundary policy | Inspect effective bounds and partial cells |
+| Too many vertices | Unoptimized voxel faces | Use greedy meshing |
+| Too many draw calls | Excessive independent meshes | Merge geometry or use instancing |
+| High memory usage | Dense grid allocation | Use sparse voxel storage |
+| Different results each run | Uncontrolled randomness | Use a seeded random generator |
+| Asset looks flat | Weak material contrast | Improve palette and lighting |
+| Small details disappear | Detail scale is too small | Increase their dimensions or adjust resolution |
 
-Possible causes:
+---
 
-- Only primary geometry was generated.
-- No structural layers were added.
-- Materials use flat colors.
-- Distinctive details are missing.
+# 14. Integration with Three.js Game Development
 
-Solution:
+Use this skill together with `threejs-game-development`.
 
-```text
-Inspect the asset using the three-layer detail hierarchy.
-Identify missing secondary structures and tertiary details.
-Improve the asset while preserving its silhouette.
-```
+**Procedural Voxel Assets** is responsible for:
 
-## Asset looks noisy
+- Asset design.
+- Geometry generation.
+- Voxel resolution.
+- Materials.
+- Optimization.
+- Animation-ready hierarchy.
+- Collision metadata.
+- Visual validation.
 
-Possible causes:
+**Three.js Game Development** is responsible for:
 
-- Too many random blocks.
-- Too many colors.
-- Excessive surface decoration.
-- Details are too small for the camera distance.
+- Game architecture.
+- Scene management.
+- Gameplay systems.
+- Input handling.
+- Physics integration.
+- Animation systems.
+- Rendering pipeline.
+- Asset loading and lifecycle.
 
-Solution:
-
-```text
-Reduce visual noise.
-Keep silhouette-defining details.
-Use a smaller coherent palette.
-Remove details that do not communicate material, structure, or identity.
-```
-
-## Asset looks flat
-
-Possible causes:
-
-- Components have no depth separation.
-- Structural layers are missing.
-- Materials have insufficient contrast.
-- Surfaces lack variation.
-
-Solution:
+Recommended workflow:
 
 ```text
-Improve structural depth.
-Add raised and recessed elements.
-Introduce material-specific highlights and shadows.
-Inspect from a three-quarter camera angle.
-```
-
-## Asset performance is poor
-
-Possible causes:
-
-- Too many Mesh objects.
-- Excessive unique materials.
-- Repeated geometry is not instanced.
-- Static geometry is unnecessarily separated.
-
-Solution:
-
-```text
-Inspect mesh count, draw calls, geometry, and material usage.
-Reuse materials.
-Instance repeated geometry.
-Merge static geometry when beneficial.
-Preserve independent animated components.
-Measure the result.
-```
-
-## Asset looks good from one angle only
-
-Possible causes:
-
-- Geometry was designed only from the front.
-- Rear and side structures are incomplete.
-- Decorative details are floating or poorly attached.
-
-Solution:
-
-```text
-Render front, three-quarter, side, and rear views.
-Inspect the entire asset.
-Fix incomplete or disconnected geometry.
+Procedural Voxel Assets
+          |
+          v
+Generate Game-Ready Asset
+          |
+          v
+Three.js Game Development
+          |
+          v
+Integrate into Game World
+          |
+          v
+Test Gameplay and Performance
 ```
 
 ---
 
-# Final Principle
+# Final Goal
 
-**Build the silhouette. Explain the structure. Add meaningful detail. Design the materials. Validate visually. Optimize empirically.**
+Create procedural voxel assets that are detailed, recognizable, deterministic, reusable, and ready for real-time Three.js games.
 
-The objective is not to create the most cubes.
+The central design rule:
 
-The objective is to create the best voxel asset for the intended game.
+**Bounds define the size. Density defines the resolution. Detail level defines the artistic complexity.**
+
+Do not sacrifice visual readability or performance simply to increase voxel count.

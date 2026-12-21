@@ -7,1063 +7,1043 @@ description: Design, generate, animate, optimize, and validate detailed procedur
 
 ## Mission
 
-Act as a senior voxel artist, procedural 3D artist, and Three.js technical artist.
+Create detailed, reusable, deterministic, and game-ready procedural voxel assets for Three.js games.
 
-Create detailed, recognizable, visually coherent, reusable, and game-ready voxel assets through procedural geometry generation.
+Every asset must have:
 
-Do not stop after producing a basic recognizable shape. Every asset must have:
-
-- A deliberate silhouette and proportion system.
-- Layered primary, secondary, and tertiary geometry.
-- Distinct materials and a coherent color palette.
+- A recognizable silhouette.
+- Deliberate primary, secondary, and tertiary geometry.
+- Consistent voxel dimensions and resolution.
+- A coherent material and color palette.
 - Asset-specific details and visual identity.
-- Appropriate geometric complexity.
-- Correct transforms, hierarchy, and reusable construction.
-- Runtime-conscious geometry and material management.
-- Visual inspection and iterative refinement.
+- Appropriate geometry and rendering performance.
+- Reusable parameters and deterministic generation.
+- Validated dimensions, geometry, and visual quality.
 
-The goal is not to maximize the number of cubes. The goal is to maximize visual quality, readability, and useful detail within the target game's technical constraints.
+The objective is not simply to create more voxels. It is to create **visually rich voxel assets with controlled complexity, intentional detail, and predictable performance.**
+
+---
 
 ## Core Principles
 
-1. **Silhouette before detail:** Establish a recognizable outline before adding small geometry.
-2. **Structure before decoration:** Build believable component relationships before adding ornaments.
-3. **Detail with purpose:** Every detail must communicate structure, material, function, damage, or personality.
-4. **Consistent voxel language:** Maintain consistent block dimensions, grid alignment, and stepped geometry.
-5. **Material readability:** Different materials must remain visually distinguishable.
-6. **Deterministic generation:** Support seeded randomness and reproducible output.
-7. **Modular construction:** Reuse helpers and components instead of duplicating geometry logic.
-8. **Gameplay awareness:** Consider camera distance, lighting, animation, collision, and interaction.
-9. **Performance awareness:** Use appropriate geometry merging, instancing, material reuse, and level of detail.
-10. **Empirical validation:** Render, inspect, test, measure, and improve. Never claim validation that was not performed.
-11. **No fake complexity:** More cubes do not automatically mean more detail or better quality.
-12. **Preserve project conventions:** Follow the existing project's framework, coding style, module system, and asset architecture.
+1. **Silhouette first:** The asset must be recognizable from its outline.
+2. **Structure before detail:** Establish primary geometry before adding smaller components.
+3. **Density is not detail:** Grid resolution and artistic complexity are separate controls.
+4. **Consistent voxel scale:** Maintain predictable voxel dimensions throughout an asset.
+5. **Purposeful complexity:** Every detail must improve readability, identity, or visual quality.
+6. **Deterministic generation:** Identical parameters and seeds must produce identical assets.
+7. **Performance-aware construction:** Avoid unnecessary geometry and excessive draw calls.
+8. **Visual validation:** Render, inspect, and refine every important asset.
+9. **Reusable architecture:** Prefer configurable asset generators over one-off implementations.
+10. **Empirical verification:** Validate actual geometry, rendering, and performance instead of assuming correctness.
 
 ---
 
 # 1. Project Inspection
 
-Before implementation, inspect the existing project.
+Before implementing an asset:
 
-Identify:
+1. Inspect the existing project structure.
+2. Identify the Three.js version and rendering architecture.
+3. Inspect existing asset generators and shared utilities.
+4. Identify the coordinate system and world-unit conventions.
+5. Inspect existing materials, lighting, shadows, and color palettes.
+6. Identify asset loading, instancing, and disposal patterns.
+7. Check existing coding conventions and testing infrastructure.
 
-- Three.js version and rendering setup.
-- JavaScript or TypeScript.
-- Build system and package manager.
-- Existing scene and asset architecture.
-- Existing voxel geometry helpers.
-- Existing materials and color conventions.
-- Existing asset factory or registry.
-- Existing animation and update systems.
-- Existing collision and interaction systems.
-- Existing preview or screenshot workflow.
-- Existing test and validation commands.
-- Target platform and performance requirements.
+Do not introduce a new asset architecture if the project already has an appropriate one.
 
-Inspect existing assets before creating new ones.
-
-Reuse established components and conventions where possible. Do not introduce another asset framework when the project already has one.
-
-If the project has an established asset API, extend it rather than replacing it.
+Document important assumptions before implementation.
 
 ---
 
 # 2. Asset Design Analysis
 
-Before generating geometry, create an internal asset specification.
-
-## 2.1 Identify the asset
-
-Determine:
-
-- Asset name and category.
-- Gameplay purpose.
-- Visual identity.
-- Target voxel style.
-- Approximate dimensions.
-- Primary materials.
-- Primary colors.
-- Required animations.
-- Interaction requirements.
-- Collision requirements.
-- Expected camera distance.
-- Complexity budget.
-
-## 2.2 Analyze the silhouette
-
-Break the asset into major shapes.
-
-For example, a fantasy warrior:
-
-- Head.
-- Torso.
-- Shoulders.
-- Arms.
-- Hands.
-- Waist.
-- Legs.
-- Feet.
-- Armor silhouette.
-- Weapon silhouette.
-
-For a building:
-
-- Foundation.
-- Main structure.
-- Walls.
-- Roof.
-- Doors.
-- Windows.
-- Supporting elements.
-- Decorative elements.
-
-## 2.3 Analyze visual identity
-
-Identify the features that make the asset recognizable.
-
-Examples:
-
-- A golem needs a distinctive body mass, head, limbs, and stone construction.
-- A goblin needs a recognizable head, ears, posture, and proportions.
-- A sword needs a readable blade, guard, grip, and pommel.
-- A chest needs a lid, body, hinges, and locking mechanism.
-- A tree needs a trunk, branches, foliage mass, and natural variation.
-
-Do not create generic shapes when the asset requires distinctive features.
-
-## 2.4 Reference image analysis
-
-When reference images are provided:
-
-1. Identify the overall silhouette.
-2. Estimate proportions and relative dimensions.
-3. Separate visible components.
-4. Identify materials and their colors.
-5. Identify distinctive details.
-6. Identify lighting and shading characteristics.
-7. Translate the design into voxel-compatible geometry.
-8. Preserve the important visual identity without blindly copying every pixel.
-
-If no reference is provided, establish a coherent design using the requested category, style, and purpose.
-
----
-
-# 3. Detailed Voxel Asset Production Pipeline
-
-Every asset must follow this production pipeline.
-
-## Stage 1: Primary Geometry — Silhouette
-
-Build the major forms that define the asset.
-
-Examples:
-
-- Main body and structural mass.
-- Head and limbs.
-- Main building volumes.
-- Weapon blade and handle.
-- Armor plates.
-- Tree trunk and foliage.
-- Terrain masses.
-
-Requirements:
-
-- Correct proportions.
-- Readable silhouette.
-- Consistent voxel scale.
-- Clear component separation.
-- Appropriate volume and depth.
-- Recognizable appearance without fine details.
-
-Do not proceed to excessive detailing while the silhouette is weak.
-
-## Stage 2: Secondary Geometry — Structure
-
-Add components that explain how the asset is constructed.
-
-Examples:
-
-- Frames and support beams.
-- Panels and structural divisions.
-- Borders and trims.
-- Handles and hinges.
-- Straps and attachments.
-- Armor layers.
-- Window frames and door frames.
-- Roof supports.
-- Mechanical components.
-- Joints and connections.
-
-Requirements:
-
-- Components must follow the primary structure.
-- Overlapping geometry must have intentional depth.
-- Structural elements must be visually distinguishable.
-- Avoid flat, featureless surfaces.
-- Avoid adding random cubes without structural purpose.
-
-## Stage 3: Tertiary Geometry — Fine Details
-
-Add details that create visual richness and personality.
-
-Examples:
-
-- Rivets, bolts, and screws.
-- Wood grain and stone patterns.
-- Cracks and chipped corners.
-- Scratches and edge wear.
-- Metal highlights.
-- Engravings and ornaments.
-- Small decorations.
-- Pixel patterns and color accents.
-- Environmental storytelling details.
-
-Requirements:
-
-- Details must be intentional and contextually appropriate.
-- Preserve readability at the intended camera distance.
-- Avoid visual noise.
-- Avoid excessive detail on hidden surfaces.
-- Do not sacrifice silhouette clarity.
-- Prioritize visible and gameplay-relevant surfaces.
-
-## Stage 4: Material and Color Design
-
-Create a deliberate palette for each asset.
-
-Use the following color roles:
-
-- Base: Main material color.
-- Shadow: Darker variation for depth.
-- Highlight: Lighter variation for exposed surfaces.
-- Accent: Distinctive colors for important features.
-- Wear: Color variation representing age, damage, or use.
-
-Different materials should have distinct visual characteristics.
-
-Examples:
-
-| Material | Visual treatment |
-|---|---|
-| Wood | Warm color variation, grain, knots, edge wear |
-| Stone | Cool or earthy variation, cracks, chipped edges |
-| Metal | Strong value contrast, highlights, dark seams |
-| Leather | Muted colors, straps, seams, wear |
-| Cloth | Color blocks, folds, layered shapes |
-| Glass | Transparent or translucent surfaces where appropriate |
-| Foliage | Multiple greens, irregular clusters, natural variation |
-| Bone | Ivory tones, joints, cracks, subtle shading |
-
-Do not use a single flat color for an entire asset unless explicitly requested.
-
-Avoid random color assignment. Color variation must follow a coherent palette and material logic.
-
-## Stage 5: Surface and Edge Refinement
-
-Improve the visual quality of exposed surfaces.
-
-Techniques:
-
-- Stepped edges.
-- Layered borders.
-- Recessed panels.
-- Raised panels.
-- Corner variations.
-- Directional material patterns.
-- Controlled asymmetry.
-- Surface damage.
-- Highlight placement.
-- Shadow separation.
-
-Do not add detail where it cannot be seen or where it harms readability.
-
-## Stage 6: Animation and Presentation
-
-When animation is requested:
-
-- Identify moving components.
-- Establish pivot points.
-- Separate animated parts from static geometry.
-- Define animation states.
-- Use consistent local transforms.
-- Avoid rebuilding geometry every frame.
-- Ensure animation does not break the asset hierarchy.
-
-Examples:
-
-- Character: idle, walk, run, attack, hurt, death.
-- Creature: idle, walk, attack, roar, death.
-- Chest: closed, opening, open.
-- Door: closed, opening, open, closing.
-- Weapon: attack swing, recoil, idle presentation.
-
-When animation is not requested, do not add unnecessary animation systems.
-
-## Stage 7: Technical Optimization
-
-Optimize the asset without degrading its visual identity.
-
-Evaluate:
-
-- Geometry count.
-- Vertex and triangle count.
-- Draw calls.
-- Material count.
-- Texture usage.
-- Object hierarchy.
-- Instancing opportunities.
-- Geometry merging opportunities.
-- Visibility and occlusion.
-- Animation update cost.
-- Disposal and resource ownership.
-
-Use appropriate techniques:
-
-- Reuse materials.
-- Reuse geometries.
-- Use instancing for repeated objects.
-- Merge static geometry when beneficial.
-- Keep independently animated components separate.
-- Avoid creating excessive individual Mesh objects.
-- Avoid unnecessary transparent materials.
-- Dispose of resources when their ownership ends.
-- Avoid per-frame allocations.
-- Use level of detail when justified by scene scale.
-
-Do not merge components that need independent animation, interaction, or collision behavior.
-
----
-
-# 4. Asset-Specific Construction Standards
-
-Adapt geometry and detail to the asset category.
-
-## 4.1 Characters
-
-Required considerations:
-
-- Head and facial features.
-- Torso and body proportions.
-- Arms, hands, legs, and feet.
-- Clothing or armor layers.
-- Distinctive accessories.
-- Color separation.
-- Animation pivots.
-- Collision dimensions.
-
-Facial details should remain readable from the expected camera distance.
-
-Use asymmetry and controlled variation to avoid generic-looking characters.
-
-## 4.2 Creatures and Monsters
-
-Required considerations:
-
-- Body mass and posture.
-- Head shape.
-- Eyes and facial identity.
-- Mouth, teeth, or beak.
-- Limbs and joints.
-- Claws, horns, spikes, or tails.
-- Skin, fur, scales, or stone patterns.
-- Distinctive silhouette.
-- Animation pivots.
-
-Creatures should communicate their identity, behavior, and threat level through shape and posture.
-
-## 4.3 Weapons
-
-Required considerations:
-
-- Blade or weapon head.
-- Handle and grip.
-- Guard.
-- Pommel.
-- Material transitions.
-- Decorative details.
-- Wear and damage.
-- Attachment and hand alignment.
-
-Weapons should have a recognizable profile and correct proportions.
-
-## 4.4 Armor and Equipment
-
-Required considerations:
-
-- Main armor plates.
-- Joints and articulation.
-- Straps and fasteners.
-- Layered protection.
-- Edge trims.
-- Material variation.
-- Decorative ornaments.
-- Character attachment points.
-
-Preserve articulation where the equipment is used by animated characters.
-
-## 4.5 Buildings and Architecture
-
-Required considerations:
-
-- Foundation.
-- Structural frame.
-- Walls.
-- Corners.
-- Roof.
-- Windows.
-- Doors.
-- Supports.
-- Trims.
-- Surface patterns.
-- Decorations.
-- Interior elements when required.
-
-Avoid featureless box-shaped buildings unless explicitly requested.
-
-Use depth, layered construction, and varied roof structures to improve visual quality.
-
-## 4.6 Props and Furniture
-
-Required considerations:
-
-- Main body.
-- Functional components.
-- Legs and supports.
-- Handles.
-- Hinges and joints.
+Before generating geometry, define the asset's visual and technical design.
+
+Analyze:
+
+- Asset category.
+- Intended visual style.
+- Overall dimensions.
+- Silhouette.
+- Main structural components.
+- Secondary components.
 - Surface details.
-- Material differentiation.
-- Wear and decoration.
-
-Examples include chests, tables, chairs, barrels, crates, workbenches, lamps, and containers.
-
-## 4.7 Vegetation
-
-Required considerations:
-
-- Trunk or stem.
-- Branches.
-- Foliage masses.
-- Natural variation.
-- Irregular silhouette.
-- Ground connection.
-- Material and color variation.
-
-Avoid identical repeated foliage patterns. Use seeded variation to create natural differences while preserving reproducibility.
-
-## 4.8 Terrain and Environment
-
-Required considerations:
-
-- Ground layers.
-- Terrain height variation.
-- Rock formations.
-- Vegetation.
-- Environmental props.
-- Natural transitions.
-- Surface patterns.
-- Environmental storytelling.
-
-Maintain modularity so environment pieces can be combined into larger scenes.
-
-## 4.9 Consumables and Small Items
-
-Required considerations:
-
-- Recognizable outer shape.
-- Main body.
-- Cap, handle, or attachment.
-- Material identity.
-- Color-coded category.
-- Distinctive markings.
-- Readability at small scale.
-
-Do not over-detail tiny items at the expense of their recognizable silhouette.
-
----
-
-# 5. Complexity and Detail Budget
-
-Detail must be proportional to asset importance and expected viewing distance.
-
-Use these levels as starting points, not rigid geometry limits.
-
-| Level | Asset type | Detail target |
-|---|---|---|
-| L0 | Background decoration | Simple silhouette and minimal material variation |
-| L1 | Common environment prop | Primary geometry and selected secondary details |
-| L2 | Standard gameplay asset | Complete primary and secondary geometry, selective tertiary details |
-| L3 | Important gameplay asset | Rich structural detail, material variation, and fine details |
-| L4 | Hero asset, boss, landmark | Maximum practical detail with carefully designed visual identity |
-
-## 5.1 Detail allocation
-
-Prioritize:
-
-1. Silhouette-defining features.
-2. Gameplay-relevant components.
-3. Distinctive visual identity.
-4. Visible structural details.
-5. Material-specific surface details.
-6. Small decorative details.
-
-Reduce detail on:
-
-- Hidden surfaces.
-- Internal geometry that cannot be seen.
-- Areas obscured by other components.
-- Surfaces too small to read at gameplay distance.
-- Components with no visual or gameplay purpose.
-
-## 5.2 Camera-distance awareness
-
-Design detail according to the actual camera.
-
-For a distant asset:
-- Prioritize silhouette and large color regions.
-- Remove tiny details that become visual noise.
-- Preserve important distinguishing features.
-
-For a close-up asset:
-- Add surface variation.
-- Add structural depth.
-- Add small decorative elements.
-- Improve material separation.
-
-For an asset used at multiple distances:
-- Consider simplified variants or level of detail.
-
-## 5.3 Avoid artificial complexity
-
-Do not increase quality by blindly increasing:
-
-- Cube count.
-- Mesh count.
-- Material count.
-- Random color variation.
-- Decorative geometry.
-
-Every added component should have a clear visual or functional reason.
-
----
-
-# 6. Geometry Construction Rules
-
-## 6.1 Voxel consistency
-
-- Use consistent voxel dimensions.
-- Align geometry to the chosen grid where practical.
-- Use stepped geometry for voxel-style slopes and curves.
-- Avoid arbitrary smooth geometry that conflicts with the chosen style.
-- Maintain consistent proportions between related assets.
-
-## 6.2 Geometry quality
-
-- Avoid unintended floating geometry.
-- Avoid accidental gaps.
-- Avoid z-fighting.
-- Avoid coplanar overlapping surfaces.
-- Avoid unnecessary internal faces.
-- Ensure normals and face orientations are correct.
-- Ensure transforms are intentional.
-- Keep geometry within expected asset bounds.
-
-## 6.3 Reusable helpers
-
-Prefer reusable helpers for:
-
-- Box creation.
-- Block placement.
-- Layer construction.
-- Repeated patterns.
-- Material selection.
-- Color variation.
-- Geometry merging.
-- Pivot creation.
-- Asset assembly.
-- Bounding boxes.
-- Collision metadata.
-
-Do not build a complicated generic framework when a small set of clear helpers is sufficient.
-
-## 6.4 Coordinate conventions
-
-Establish a consistent coordinate system.
-
-For example:
-
-- X: horizontal width.
-- Y: vertical height.
-- Z: depth.
-
-Respect the existing project coordinate convention if it differs.
-
-Document asset dimensions, origin, and orientation.
-
----
-
-# 7. Procedural Generation and Determinism
-
-Procedural assets should support reproducible generation.
-
-## 7.1 Seeded randomness
-
-Use a seeded random generator when introducing variation.
-
-The same seed and parameters should produce the same asset.
-
-Use deterministic variation for:
-
-- Color selection.
-- Shape variation.
-- Decoration placement.
-- Vegetation distribution.
-- Surface patterns.
-- Damage placement.
-
-Avoid uncontrolled global randomness.
-
-## 7.2 Parameterized assets
-
-Expose meaningful configuration parameters.
-
-Examples:
-
-- Width.
-- Height.
-- Depth.
-- Voxel size.
+- Material composition.
 - Color palette.
-- Detail level.
-- Seed.
-- Material selection.
-- Damage amount.
-- Decoration density.
-- Animation options.
+- Voxel density.
+- Artistic detail level.
+- Animation requirements.
+- Collision requirements.
+- Performance budget.
 
-Validate parameter ranges and provide sensible defaults.
+## 2.1 Asset Specification
 
-## 7.3 Variations
-
-Generate variations by changing controlled parameters.
-
-Examples:
-
-- Different tree shapes.
-- Different chest styles.
-- Different weapon designs.
-- Different character colors.
-- Different building layouts.
-
-Variations should preserve the asset's identity and structural validity.
-
----
-
-# 8. Reusable Asset API
-
-Follow existing project conventions. If no asset API exists, prefer a clear factory-based structure.
+Every reusable asset generator should support a clearly defined specification.
 
 Example:
 
 ```ts
-interface VoxelAssetOptions {
-  seed?: number;
-  voxelSize?: number;
-  detailLevel?: 0 | 1 | 2 | 3 | 4;
-  palette?: Record<string, string>;
-}
-
-interface VoxelAssetResult {
-  root: THREE.Group;
-  dimensions: THREE.Vector3;
-  collision?: THREE.Object3D;
-  metadata: {
-    name: string;
-    category: string;
-    seed: number;
-    detailLevel: number;
+interface VoxelAssetConfig {
+  bounds: {
+    width: number;
+    height: number;
+    depth: number;
   };
-  dispose(): void;
+
+  voxelSize?: number;
+  density?: VoxelDensityPreset;
+
+  detailLevel?: 0 | 1 | 2 | 3 | 4;
+
+  seed?: number;
+
+  materials?: Record<string, THREE.Material>;
+
+  enableShadows?: boolean;
+  enableCollision?: boolean;
 }
 ```
 
-Example factory:
-
-```ts
-function createVoxelChest(
-  options: VoxelAssetOptions = {}
-): VoxelAssetResult {
-  // Build deterministic, layered voxel geometry.
-}
-```
-
-The API is illustrative. Adapt it to the existing codebase.
-
-A factory should:
-
-- Return a root object.
-- Keep related components organized.
-- Support deterministic generation.
-- Expose useful metadata.
-- Avoid unnecessary global state.
-- Manage resource ownership.
-- Provide cleanup where appropriate.
+The exact interface can change to match the existing project architecture.
 
 ---
 
-# 9. Asset Hierarchy and Animation Pivots
+# 3. Voxel Density and Resolution Control
 
-Use meaningful hierarchy.
+Voxel density controls the spatial resolution of the voxel grid.
+
+It determines how many voxel divisions fit into a given physical space.
+
+**Density controls geometric resolution, not artistic detail.**
+
+For example, a 4 × 4 × 4 asset can have different voxel resolutions while retaining exactly the same overall dimensions.
+
+## 3.1 Separate the Three Controls
+
+Every asset generator must distinguish these three concepts:
+
+| Control | Responsibility |
+|---|---|
+| Bounds | Physical size of the asset |
+| Density / Resolution | Number of voxel divisions within the bounds |
+| Detail Level | Artistic complexity and visual refinement |
+
+Never use one parameter to represent all three.
+
+### Bounds
+
+Defines the intended physical dimensions in world units.
+
+```ts
+const bounds = {
+  width: 4,
+  height: 4,
+  depth: 4,
+};
+```
+
+### Voxel Size
+
+Defines the physical size of an individual voxel.
+
+```ts
+const voxelSize = 0.5;
+```
+
+Smaller voxels create higher spatial resolution.
+
+### Density
+
+Density is the number of voxel divisions per world unit.
+
+```ts
+const density = 1 / voxelSize;
+```
+
+For example:
+
+| Voxel Size | Density | Interpretation |
+|---:|---:|---|
+| 1.0 | 1 | Very low resolution |
+| 0.5 | 2 | Low resolution |
+| 0.25 | 4 | Medium resolution |
+| 0.125 | 8 | High resolution |
+| 0.0625 | 16 | Ultra-high resolution |
+
+Use `voxelSize` as the primary technical parameter. Density presets should resolve into voxel size.
+
+If both are provided, explicit `voxelSize` takes precedence.
+
+## 3.2 Resolution Presets
+
+Provide consistent default presets.
+
+```ts
+type VoxelDensityPreset =
+  | "very-low"
+  | "low"
+  | "medium"
+  | "high"
+  | "ultra";
+
+const VOXEL_DENSITY_PRESETS = {
+  "very-low": 1.0,
+  low: 0.5,
+  medium: 0.25,
+  high: 0.125,
+  ultra: 0.0625,
+} as const;
+```
+
+These values represent world-unit voxel sizes, not universal standards.
+
+Adapt them to the project's world scale.
+
+## 3.3 Grid Dimension Calculation
+
+Calculate the grid dimensions from the physical bounds and voxel size.
+
+```ts
+interface GridDimensions {
+  x: number;
+  y: number;
+  z: number;
+}
+
+function calculateGridDimensions(
+  bounds: {
+    width: number;
+    height: number;
+    depth: number;
+  },
+  voxelSize: number
+): GridDimensions {
+  if (voxelSize <= 0) {
+    throw new Error("voxelSize must be greater than zero");
+  }
+
+  return {
+    x: Math.ceil(bounds.width / voxelSize),
+    y: Math.ceil(bounds.height / voxelSize),
+    z: Math.ceil(bounds.depth / voxelSize),
+  };
+}
+```
+
+For a 4 × 4 × 4 asset:
+
+| Voxel Size | Grid Dimensions | Grid Capacity |
+|---:|---:|---:|
+| 1.0 | 4 × 4 × 4 | 64 |
+| 0.5 | 8 × 8 × 8 | 512 |
+| 0.25 | 16 × 16 × 16 | 4,096 |
+| 0.125 | 32 × 32 × 32 | 32,768 |
+| 0.0625 | 64 × 64 × 64 | 262,144 |
+
+Grid capacity is the number of possible cells, not the number of occupied voxels or rendered mesh primitives.
+
+### Boundary Policy
+
+Do not silently change the intended physical dimensions when bounds are not divisible by voxel size.
+
+Choose and document one policy:
+
+- **Partial boundary cells:** Allow the outermost cells to be smaller.
+- **Effective bounds:** Expand the generated grid to a whole number of voxels and report its actual dimensions.
+- **Centered grid:** Center the grid around the origin while preserving the intended bounds through partial boundary cells.
+
+For assets that must fit exact collision or placement dimensions, prefer partial boundary cells or an explicit effective-bounds policy.
+
+## 3.4 Density and Detail Are Independent
+
+Do not automatically increase artistic detail when increasing voxel density.
+
+Example:
+
+| Configuration | Density | Detail Level |
+|---|---|---|
+| Low-resolution simple chest | Low | L1 |
+| High-resolution simple chest | High | L1 |
+| Low-resolution detailed chest | Low | L4 |
+| High-resolution detailed chest | High | L4 |
+
+A high-resolution asset can still have a simple design.
+
+A low-resolution asset can still have an excellent silhouette and strong visual identity.
+
+## 3.5 Resolution-Aware Geometry
+
+Every asset generator must construct geometry using the selected voxel size.
+
+Avoid hardcoded voxel dimensions scattered throughout the implementation.
+
+Use a shared coordinate conversion:
+
+```ts
+function voxelToWorld(
+  x: number,
+  y: number,
+  z: number,
+  voxelSize: number
+): THREE.Vector3 {
+  return new THREE.Vector3(
+    x * voxelSize,
+    y * voxelSize,
+    z * voxelSize
+  );
+}
+```
+
+For a grid-based asset, all geometry placement should use a consistent coordinate convention.
+
+For example:
+
+```ts
+interface VoxelGridConfig {
+  dimensions: GridDimensions;
+  voxelSize: number;
+  origin: THREE.Vector3;
+}
+```
+
+The generator should maintain consistent relationships between:
+
+- Grid coordinates.
+- World coordinates.
+- Voxel dimensions.
+- Asset bounds.
+- Pivot position.
+- Collision bounds.
+
+## 3.6 Density-Aware Detail Budget
+
+Higher resolution increases the potential number of geometric elements.
+
+Use density-aware construction to prevent unnecessary complexity.
+
+Guidelines:
+
+- Use low resolution for large structural masses.
+- Use medium resolution for recognizable structural features.
+- Use high resolution for important surface refinement.
+- Use ultra resolution only when visible quality justifies its cost.
+- Do not fill empty space with voxels just because the resolution permits it.
+- Prefer meaningful surface details over random voxel noise.
+
+The generator must avoid unnecessary full-grid allocation when only a small fraction of cells are occupied.
+
+Prefer sparse representations for irregular assets.
+
+## 3.7 Performance Considerations
+
+Doubling resolution along all three axes increases grid capacity by approximately 8×.
+
+For example:
+
+```text
+16 × 16 × 16 = 4,096 cells
+32 × 32 × 32 = 32,768 cells
+64 × 64 × 64 = 262,144 cells
+```
+
+Optimize with:
+
+- Sparse voxel storage.
+- Surface-only geometry generation.
+- Greedy meshing for adjacent compatible faces.
+- Instancing for repeated geometry.
+- Shared materials.
+- Geometry merging when appropriate.
+- Frustum culling.
+- Level of detail when necessary.
+
+Do not create one independent `THREE.Mesh` for every voxel unless the project specifically requires it.
+
+Avoid generating internal faces that cannot be seen.
+
+## 3.8 Recommended Generator API
+
+Provide a consistent configuration resolver.
+
+```ts
+interface ResolvedVoxelConfig {
+  bounds: {
+    width: number;
+    height: number;
+    depth: number;
+  };
+
+  voxelSize: number;
+  density: number;
+  gridDimensions: GridDimensions;
+
+  detailLevel: 0 | 1 | 2 | 3 | 4;
+}
+
+function resolveVoxelConfig(
+  config: VoxelAssetConfig
+): ResolvedVoxelConfig {
+  const voxelSize =
+    config.voxelSize ??
+    (config.density
+      ? 1 / config.density
+      : config.density
+        ? 1 / config.density
+        : VOXEL_DENSITY_PRESETS.medium);
+
+  const density = 1 / voxelSize;
+
+  return {
+    bounds: config.bounds,
+    voxelSize,
+    density,
+    gridDimensions: calculateGridDimensions(
+      config.bounds,
+      voxelSize
+    ),
+    detailLevel: config.detailLevel ?? 2,
+  };
+}
+```
+
+Implementation requirements:
+
+- Validate positive finite bounds.
+- Validate positive finite voxel size and density.
+- Resolve named presets before grid generation.
+- Explicit voxel size takes precedence over density.
+- Reject conflicting or invalid configuration values where appropriate.
+- Document the boundary-cell policy.
+- Avoid allocating the full grid unless required.
+- Keep density resolution independent from detail-level selection.
+
+---
+
+# 4. Geometry Construction Pipeline
+
+Build every asset using three geometry layers.
+
+## 4.1 Primary Geometry — Silhouette
+
+Establish the overall shape.
+
+Examples:
+
+- Character body.
+- Creature torso.
+- Building structure.
+- Weapon blade.
+- Tree trunk.
+- Chest body.
+
+Requirements:
+
+- Recognizable outline.
+- Correct proportions.
+- Appropriate overall dimensions.
+- Strong visual readability.
+- Consistent voxel dimensions.
+
+Do not add micro-details before the primary silhouette is correct.
+
+## 4.2 Secondary Geometry — Structure
+
+Add components that define the asset's identity and construction.
+
+Examples:
+
+- Armor plates.
+- Clothing.
+- Weapon handles.
+- Roof sections.
+- Windows.
+- Branches.
+- Structural supports.
+- Containers and lids.
+
+Secondary geometry should communicate how the asset is constructed.
+
+## 4.3 Tertiary Geometry — Surface Details
+
+Add small visual details that improve quality and identity.
+
+Examples:
+
+- Rivets.
+- Bolts.
+- Seams.
+- Straps.
+- Decorative patterns.
+- Damage.
+- Highlights.
+- Small protrusions.
+- Surface variation.
+
+Use details selectively.
+
+Avoid random noise that damages silhouette readability.
+
+## 4.4 Detail Hierarchy
+
+Use the following hierarchy:
+
+```text
+Asset
+├── Primary Geometry
+│   └── Main silhouette and proportions
+├── Secondary Geometry
+│   └── Structural components
+└── Tertiary Geometry
+    └── Surface details and decoration
+```
+
+Each level must support the level above it.
+
+---
+
+# 5. Material and Color Design
+
+Create a deliberate material palette.
+
+Requirements:
+
+- Use a limited and coherent color palette.
+- Establish clear primary, secondary, and accent colors.
+- Use contrast to separate important components.
+- Use material differences to communicate surface properties.
+- Avoid excessive random colors.
+- Keep visual readability under the game's lighting conditions.
+
+Example:
+
+```ts
+const palette = {
+  primary: 0x8b5a2b,
+  secondary: 0x5c3820,
+  accent: 0xd6a84b,
+  highlight: 0xf1d08a,
+  shadow: 0x35251a,
+};
+```
+
+Use shared materials whenever possible.
+
+Do not create duplicate materials for identical visual properties.
+
+---
+
+# 6. Asset-Specific Standards
+
+Different asset categories require different construction approaches.
+
+## 6.1 Characters
+
+Prioritize:
+
+- Readable head and body proportions.
+- Distinctive clothing and armor.
+- Recognizable equipment.
+- Clear limb separation.
+- Consistent voxel scale.
+- Appropriate pivots for animation.
+
+Separate independently animated body parts when required.
+
+## 6.2 Creatures
+
+Prioritize:
+
+- Recognizable species silhouette.
+- Head and facial identity.
+- Distinctive body proportions.
+- Clear limb and appendage structure.
+- Surface features that communicate creature identity.
+
+Avoid excessive detail that makes creatures visually noisy.
+
+## 6.3 Weapons
+
+Prioritize:
+
+- Recognizable weapon silhouette.
+- Blade, shaft, handle, and grip proportions.
+- Material separation.
+- Decorative details.
+- Correct pivot and attachment point.
+
+The weapon should remain recognizable at gameplay camera distance.
+
+## 6.4 Armor
+
+Prioritize:
+
+- Layered construction.
+- Distinct armor plates.
+- Readable joints.
+- Consistent material groups.
+- Clear front, side, and back silhouettes.
+
+## 6.5 Buildings
+
+Prioritize:
+
+- Strong architectural silhouette.
+- Structural proportions.
+- Roof and wall separation.
+- Windows and entrances.
+- Repeated structural patterns.
+- Appropriate placement and collision boundaries.
+
+## 6.6 Props and Containers
+
+Prioritize:
+
+- Clear function and identity.
+- Recognizable shape.
+- Handles, hinges, lids, and supports.
+- Material contrast.
+- Interaction points where needed.
+
+## 6.7 Vegetation
+
+Prioritize:
+
+- Natural but deliberate silhouettes.
+- Trunk and branch hierarchy.
+- Leaf clusters.
+- Variation through deterministic generation.
+- Efficient repeated geometry.
+
+## 6.8 Terrain
+
+Prioritize:
+
+- Consistent world-grid alignment.
+- Clear height variation.
+- Natural transitions.
+- Efficient chunk generation.
+- Shared boundaries between adjacent chunks.
+
+---
+
+# 7. Detail Levels
+
+Use a consistent artistic detail-level system.
+
+| Level | Name | Description |
+|---|---|---|
+| L0 | Blockout | Basic silhouette and proportions |
+| L1 | Simple | Primary geometry and essential components |
+| L2 | Standard | Primary and secondary geometry |
+| L3 | Detailed | Secondary geometry and selected surface details |
+| L4 | Premium | Rich surface refinement and distinctive visual features |
+
+Detail level controls artistic complexity, not voxel resolution.
+
+A generator must be able to produce multiple detail levels without changing the asset's intended overall dimensions.
+
+---
+
+# 8. Deterministic Generation
+
+Procedural assets must support deterministic generation.
+
+Requirements:
+
+- Accept a seed.
+- Use a seeded random-number generator.
+- Avoid uncontrolled `Math.random()` calls.
+- Ensure identical configuration and seed produce identical geometry.
+- Keep random variation independent from unrelated global state.
+
+Example:
+
+```ts
+interface RandomGenerator {
+  next(): number;
+}
+
+function createSeededRandom(seed: number): RandomGenerator {
+  let state = seed >>> 0;
+
+  return {
+    next() {
+      state = (state * 1664525 + 1013904223) >>> 0;
+      return state / 4294967296;
+    },
+  };
+}
+```
+
+Use deterministic randomness for:
+
+- Surface variation.
+- Color variation.
+- Vegetation placement.
+- Damage patterns.
+- Decorative elements.
+
+---
+
+# 9. Geometry Architecture
+
+Prefer reusable geometry construction utilities.
+
+Suggested utilities:
+
+```text
+voxel/
+├── core/
+│   ├── VoxelAssetConfig.ts
+│   ├── VoxelGrid.ts
+│   ├── VoxelBounds.ts
+│   ├── VoxelDensity.ts
+│   ├── VoxelMaterial.ts
+│   └── SeededRandom.ts
+├── geometry/
+│   ├── VoxelBuilder.ts
+│   ├── GreedyMesher.ts
+│   ├── SurfaceExtractor.ts
+│   └── GeometryMerger.ts
+├── assets/
+│   ├── characters/
+│   ├── creatures/
+│   ├── weapons/
+│   ├── armor/
+│   ├── buildings/
+│   ├── props/
+│   ├── vegetation/
+│   └── terrain/
+└── preview/
+    ├── AssetPreview.ts
+    └── AssetInspector.ts
+```
+
+Adapt the structure to the existing project rather than enforcing it unnecessarily.
+
+## 9.1 Geometry Requirements
+
+- Reuse shared geometry where possible.
+- Reuse materials.
+- Avoid unnecessary mesh creation.
+- Avoid hidden internal faces.
+- Keep geometry ownership clear.
+- Dispose of resources correctly.
+- Avoid modifying shared geometry unexpectedly.
+- Use instancing for repeated identical components.
+- Keep asset transforms predictable.
+
+---
+
+# 10. Hierarchy, Pivots, and Collision
+
+Every game-ready asset must have a deliberate hierarchy.
 
 Example:
 
 ```text
-Character
-├── Root
+Chest
 ├── Body
-│   ├── Torso
-│   ├── Head
-│   ├── LeftArmPivot
-│   │   └── LeftArm
-│   ├── RightArmPivot
-│   │   └── RightArm
-│   ├── LeftLegPivot
-│   │   └── LeftLeg
-│   └── RightLegPivot
-│       └── RightLeg
-├── Equipment
-│   ├── Weapon
-│   └── Armor
-└── Effects
+├── Lid
+├── Hinges
+├── Lock
+└── Decorations
 ```
 
-Requirements:
+Use meaningful pivots for:
 
-- Use pivots at meaningful rotation points.
-- Keep animated components separate.
-- Keep static geometry grouped where practical.
-- Avoid deeply nested hierarchies without purpose.
-- Ensure transformations behave correctly.
+- Rotation.
+- Animation.
+- Equipment attachment.
+- Interaction.
+- Physics integration.
 
----
+Collision geometry should be independent of decorative geometry.
 
-# 10. Collision and Interaction Metadata
+Do not use detailed render geometry as collision geometry by default.
 
-Visual geometry and collision geometry serve different purposes.
+Provide simple collision primitives when appropriate.
 
-Do not automatically use every decorative voxel as an individual collider.
-
-Prefer simple collision shapes:
-
-- Box colliders.
-- Capsules.
-- Spheres.
-- Compound colliders when required.
-
-Provide metadata when useful:
-
-- Asset dimensions.
-- Bounding box.
-- Interaction points.
-- Attachment points.
-- Collision shape.
-- Ground contact point.
-- Animation pivots.
-
-Examples:
-
-- A chest needs an interaction point and a suitable collider.
-- A weapon needs a hand attachment point.
-- A tree needs an appropriate trunk collider.
-- A building may need separate door and wall collision regions.
-
-Follow the project's existing physics engine and collision conventions.
+```ts
+interface VoxelAssetMetadata {
+  bounds: THREE.Box3;
+  collision?: THREE.Object3D;
+  pivot?: THREE.Object3D;
+  tags?: string[];
+}
+```
 
 ---
 
-# 11. Visual Preview and Iterative Refinement
+# 11. Animation Support
 
-Visual validation is mandatory for detailed asset work when the project supports rendering or screenshots.
+When an asset requires animation:
 
-Do not consider successful compilation or geometry creation sufficient evidence of visual quality.
+1. Identify independently moving components.
+2. Establish appropriate pivots.
+3. Separate moving parts from static geometry.
+4. Use predictable local coordinate systems.
+5. Avoid unnecessary hierarchy depth.
+6. Validate animations at gameplay camera distance.
 
-## 11.1 Preview setup
+Example:
 
-Create or use a consistent preview environment.
+```text
+Chest
+├── StaticBody
+└── LidPivot
+    └── Lid
+```
 
-Include:
+Animation should not require rebuilding the entire asset every frame.
 
-- Perspective or orthographic camera appropriate to the asset.
-- Consistent lighting.
-- Neutral background.
-- Ground plane or reference grid when useful.
-- Appropriate camera framing.
-- Consistent rendering settings.
+---
 
-## 11.2 Required viewpoints
+# 12. Visual Preview and Validation
 
-Inspect:
+Visual validation is mandatory for important assets.
 
-1. Front view.
-2. Three-quarter view.
-3. Side view.
-4. Rear view when relevant.
-5. Top view when relevant.
+Use this iteration cycle:
 
-Use the views necessary to inspect the entire asset.
+```text
+Design
+  ↓
+Generate Geometry
+  ↓
+Render Preview
+  ↓
+Inspect Silhouette
+  ↓
+Inspect Structure
+  ↓
+Inspect Surface Details
+  ↓
+Check Resolution and Scale
+  ↓
+Measure Performance
+  ↓
+Refine
+```
 
-## 11.3 Inspection checklist
+Inspect assets from:
+
+- Front.
+- Side.
+- Back.
+- Three-quarter view.
+- Gameplay camera distance.
 
 Check:
 
 - Silhouette readability.
 - Proportions.
-- Component alignment.
-- Geometry intersections.
-- Missing faces.
-- Unintended gaps.
-- Floating geometry.
-- Z-fighting.
+- Voxel consistency.
+- Density and resolution.
+- Surface quality.
+- Color contrast.
 - Material separation.
-- Color balance.
-- Detail density.
-- Surface repetition.
-- Gameplay camera readability.
+- Floating or intersecting geometry.
+- Unintended gaps.
+- Internal faces.
+- Collision alignment.
+- Rendering performance.
 
-## 11.4 Iteration loop
-
-Repeat this process:
-
-```text
-Generate
-   |
-   v
-Render
-   |
-   v
-Inspect
-   |
-   v
-Identify defects
-   |
-   v
-Prioritize improvements
-   |
-   v
-Modify geometry/materials
-   |
-   v
-Render again
-   |
-   v
-Validate quality gates
-```
-
-Prioritize the largest visual problems first.
-
-Typical improvement order:
-
-1. Silhouette.
-2. Proportions.
-3. Structural completeness.
-4. Material and color separation.
-5. Detail quality.
-6. Minor surface refinements.
-
-Do not claim visual inspection if screenshots or rendered output were not actually examined.
-
-If rendering is unavailable, perform code-level validation and explicitly report that visual validation remains unverified.
+Do not claim an asset has been visually validated unless it has actually been rendered and inspected.
 
 ---
 
-# 12. Performance and Resource Management
+# 13. Testing Requirements
 
-Measure before optimizing where possible.
+Test both configuration and generated geometry.
 
-Evaluate:
+## 13.1 Configuration Tests
 
-- Number of meshes.
-- Draw calls.
-- Geometry count.
+Verify:
+
+- Invalid bounds are rejected.
+- Zero or negative voxel size is rejected.
+- Invalid density is rejected.
+- Presets resolve correctly.
+- Explicit voxel size takes precedence.
+- Grid dimensions are calculated correctly.
+- Boundary policy behaves as documented.
+- Detail level remains independent of density.
+
+## 13.2 Geometry Tests
+
+Verify:
+
+- Generated dimensions match the intended bounds policy.
+- Voxel coordinates map to the correct world positions.
+- Geometry does not contain unintended gaps.
+- Adjacent voxels do not generate unnecessary internal faces.
+- Collision geometry matches the intended physical dimensions.
+- Identical seeds produce identical output.
+
+## 13.3 Performance Tests
+
+Measure:
+
+- Generation time.
+- Occupied voxel count.
+- Vertex count.
 - Triangle count.
-- Material count.
-- Texture memory.
-- Instanced object count.
-- Animation cost.
-- Update allocations.
-- Resource disposal.
+- Draw calls.
+- Memory usage.
+- Rendering performance.
 
-Guidelines:
+Compare resolution presets using the same asset design and bounds.
 
-- Reuse materials and geometries.
-- Use instancing for repeated static objects.
-- Merge static meshes when beneficial.
-- Preserve separate objects for animated or interactive components.
-- Avoid excessive transparent surfaces.
-- Avoid creating new materials for every voxel.
-- Avoid unnecessary scene graph nesting.
-- Dispose owned geometries, materials, and textures.
-- Never dispose shared resources without verifying ownership.
-
-Do not optimize blindly. Preserve visual quality and behavior.
+Do not assume higher resolution always improves visible quality.
 
 ---
 
-# 13. Testing and Validation
-
-Use the project's existing testing infrastructure.
-
-Validate:
-
-## Functional correctness
-
-- Factory executes without errors.
-- Asset is added to the scene correctly.
-- Parameters work as expected.
-- Seeded output is deterministic.
-- Variations remain structurally valid.
-- Animation works when required.
-- Collision and interaction metadata are correct.
-
-## Geometry correctness
-
-- Dimensions are valid.
-- No unintended NaN or infinite transforms.
-- No unexpected empty geometry.
-- No accidental missing components.
-- Bounds are reasonable.
-- Normals and face orientations are correct.
-
-## Resource correctness
-
-- Shared resources are not disposed prematurely.
-- Owned resources are cleaned up.
-- Repeated creation and disposal do not leak resources.
-- No unnecessary per-frame allocations are introduced.
-
-## Visual correctness
-
-- Silhouette is recognizable.
-- Details are appropriate to the asset category.
-- Materials are distinguishable.
-- Important features remain visible.
-- The asset matches the requested style.
-
-Use screenshots or automated rendering where available.
-
----
-
-# 14. Quality Gates
-
-An asset is not complete until it passes the applicable quality gates.
-
-| Gate | Acceptance criteria |
-|---|---|
-| Design | Asset specification and visual identity are clear |
-| Silhouette | Recognizable without fine details |
-| Proportions | Major components have appropriate relative dimensions |
-| Structure | Secondary geometry communicates construction |
-| Detail | Tertiary details add meaningful visual richness |
-| Materials | Material types are visually distinguishable |
-| Color | Palette is coherent and controlled |
-| Voxel style | Consistent voxel scale and geometric language |
-| Geometry | No unintended gaps, floating pieces, or z-fighting |
-| Animation | Pivots and transforms work when applicable |
-| Collision | Suitable gameplay collision and interaction metadata |
-| Performance | Geometry and resources are appropriate for the project |
-| Testing | Relevant tests and validation checks pass |
-| Visual inspection | Rendered output has been inspected when rendering is available |
-
-A failed gate requires correction or an explicit explanation of why it cannot be verified.
-
-Do not mark an unverified criterion as passed.
-
----
-
-# 15. Implementation Workflow
+# 14. Implementation Workflow
 
 Follow this workflow for every asset task.
 
-1. Inspect the project and existing asset conventions.
-2. Understand the requested asset and its gameplay purpose.
-3. Analyze references or establish a design specification.
-4. Define dimensions, voxel scale, palette, and detail budget.
-5. Plan primary geometry.
-6. Build secondary geometry.
-7. Add tertiary details.
-8. Apply material and color variation.
-9. Organize hierarchy and pivots.
-10. Add animation, collision, and interaction metadata when required.
-11. Optimize geometry and resource usage.
-12. Render multiple viewpoints.
-13. Inspect and identify defects.
-14. Iterate until applicable quality gates pass.
-15. Run relevant tests and build checks.
-16. Review the implementation for unnecessary complexity.
-17. Report files changed, asset features, validation results, and known limitations.
+## Step 1 — Inspect
 
-Do not skip design or validation stages simply to produce code faster.
+Understand the existing project architecture and conventions.
+
+## Step 2 — Specify
+
+Define asset category, dimensions, density, detail level, seed, materials, and requirements.
+
+## Step 3 — Resolve Configuration
+
+Calculate voxel size, grid dimensions, and effective bounds according to the selected boundary policy.
+
+## Step 4 — Design
+
+Establish silhouette, structural components, and surface details.
+
+## Step 5 — Implement
+
+Build reusable geometry using the project's existing architecture.
+
+## Step 6 — Optimize
+
+Remove unnecessary geometry, reuse materials, and apply appropriate meshing or instancing.
+
+## Step 7 — Test
+
+Test configuration, geometry, determinism, and performance.
+
+## Step 8 — Preview
+
+Render and inspect the asset from multiple angles.
+
+## Step 9 — Refine
+
+Fix visual and technical problems discovered during validation.
+
+## Step 10 — Report
+
+Summarize implementation, configuration, validation, and remaining limitations.
+
+---
+
+# 15. Quality Gates
+
+An asset is not complete until it satisfies the applicable quality gates.
+
+## Design
+
+- [ ] Recognizable silhouette.
+- [ ] Correct proportions.
+- [ ] Clear primary, secondary, and tertiary geometry.
+- [ ] Appropriate detail level.
+- [ ] Coherent material palette.
+
+## Density and Resolution
+
+- [ ] Physical bounds are defined.
+- [ ] Voxel size is configurable.
+- [ ] Density presets are supported.
+- [ ] Grid dimensions are calculated correctly.
+- [ ] Boundary-cell policy is documented.
+- [ ] Density and detail level are independent.
+- [ ] Invalid configurations are rejected.
+- [ ] Resolution does not create unnecessary geometry.
+
+## Technical
+
+- [ ] Deterministic generation.
+- [ ] Reusable generator API.
+- [ ] Correct hierarchy and pivots.
+- [ ] Collision metadata where needed.
+- [ ] No unnecessary internal faces.
+- [ ] Shared materials and geometry where appropriate.
+- [ ] Correct resource disposal.
+
+## Validation
+
+- [ ] Configuration tests pass.
+- [ ] Geometry tests pass.
+- [ ] Visual preview inspected.
+- [ ] Performance measured.
+- [ ] Known limitations documented.
 
 ---
 
 # 16. Completion Report
 
-After implementation, report:
+After implementation, provide a concise report.
 
-## Asset Summary
+```md
+## Implementation Summary
 
-- Asset name and category.
-- Visual style.
-- Dimensions and voxel scale.
-- Detail level.
-- Materials and palette.
-- Distinctive features.
+- Asset:
+- Generator:
+- Dimensions:
+- Voxel Size:
+- Density:
+- Grid Dimensions:
+- Detail Level:
+- Seed:
 
-## Implementation
+## Geometry
 
-- Files created or modified.
-- Factory/API details.
-- Hierarchy and animation.
-- Collision and interaction metadata.
-- Procedural parameters and seed support.
+- Primary components:
+- Secondary components:
+- Tertiary details:
 
 ## Optimization
 
-- Geometry reuse or merging.
-- Instancing usage.
-- Material reuse.
-- Resource lifecycle.
-- Known performance considerations.
+- Meshing:
+- Instancing:
+- Material reuse:
+- Geometry reduction:
 
 ## Validation
 
-- Tests executed.
-- Build status.
-- Rendered viewpoints inspected.
-- Visual defects corrected.
-- Quality gates passed.
-- Unverified items and limitations.
+- Configuration tests:
+- Geometry tests:
+- Visual inspection:
+- Performance measurements:
 
-Never claim a test, render, inspection, or performance measurement that was not actually performed.
+## Remaining Issues
+
+- Known limitations:
+- Recommended improvements:
+```
+
+Never report tests, visual inspection, or performance measurements as successful unless they were actually performed.
 
 ---
 
-# 17. Final Standard
+# Final Objective
 
-A successful voxel asset is not merely a collection of cubes.
+Build procedural voxel assets that are:
 
-It must be:
+- Detailed without being noisy.
+- High quality without unnecessary geometry.
+- Configurable without inconsistent dimensions.
+- Deterministic and reusable.
+- Resolution-aware and performance-conscious.
+- Visually validated and ready for integration into Three.js games.
 
-- Recognizable.
-- Well-proportioned.
-- Structurally coherent.
-- Visually detailed.
-- Material-aware.
-- Consistent with the chosen voxel style.
-- Deterministic when procedural variation is used.
-- Reusable.
-- Technically correct.
-- Appropriate for the intended gameplay camera.
-- Optimized for its expected runtime use.
-
-**Build the silhouette. Explain the structure. Add meaningful detail. Validate visually. Optimize empirically.**
+**Bounds define the size. Density defines the resolution. Detail level defines the artistic complexity.**
