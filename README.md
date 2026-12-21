@@ -1,4 +1,4 @@
-# Skills-Book
+# Skills
 
 A curated collection of agent skills for software engineering workflows. Each skill is a self-contained `SKILL.md` file that extends an agent's capabilities with a focused engineering practice.
 
@@ -7,7 +7,7 @@ A curated collection of agent skills for software engineering workflows. Each sk
 Install all skills from this repository with the skills CLI:
 
 ```shell
-npx skills add wattanar/skills-book
+npx skills add wattanar/skills
 ```
 
 ## Included Skills
