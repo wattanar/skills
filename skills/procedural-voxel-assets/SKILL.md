@@ -96,6 +96,9 @@ interface VoxelAssetConfig {
   density?: VoxelDensityPreset;
 
   detailLevel?: 0 | 1 | 2 | 3 | 4;
+  // Optional adaptive refinement controls
+  minimumVoxelSize?: number;
+  targetResolution?: number;
 
   seed?: number;
 
@@ -220,7 +223,7 @@ function calculateGridDimensions(
   },
   voxelSize: number
 ): GridDimensions {
-  if (voxelSize <= 0) {
+  if (!Number.isFinite(voxelSize) || voxelSize <= 0) {
     throw new Error("voxelSize must be greater than zero");
   }
 
@@ -385,12 +388,12 @@ interface ResolvedVoxelConfig {
 function resolveVoxelConfig(
   config: VoxelAssetConfig
 ): ResolvedVoxelConfig {
-  const voxelSize =
-    config.voxelSize ??
-    (config.density
-      ? 1 / config.density
-      : config.density
-        ? 1 / config.density
+  const voxelSize = config.voxelSize ??
+    (config.density !== undefined
+      ? VOXEL_DENSITY_PRESETS[config.density]
+      : config.targetResolution !== undefined
+        ? Math.max(config.bounds.width, config.bounds.height,
+                   config.bounds.depth) / config.targetResolution
         : VOXEL_DENSITY_PRESETS.medium);
 
   const density = 1 / voxelSize;
@@ -418,6 +421,77 @@ Implementation requirements:
 - Document the boundary-cell policy.
 - Avoid allocating the full grid unless required.
 - Keep density resolution independent from detail-level selection.
+
+---
+
+# Adaptive Micro-Voxel Detailing
+
+## Intent and defaults
+
+When the user asks for smaller boxes, finer voxels, or more detail,
+translate that request into a finer spatial grid plus meaningful
+structural and surface refinement. Preserve the asset's world bounds,
+proportions, style, and gameplay scale. Execute the translated request;
+do not stop at rewriting the prompt.
+
+Start detailed assets at 128 cells along the longest axis when practical;
+use 64 for ordinary props and 256 for close-up hero assets. These are
+starting points, not mandatory budgets. Existing explicit voxelSize
+and density presets retain their original meaning and precedence.
+Compute a target voxel size as longestAxis / targetResolution when
+no explicit size is supplied. Report the resolved size and grid.
+
+## Adaptive detail hierarchy
+
+Use large structural masses, smaller secondary features, and fine
+surface accents. For a base voxel size v, consider aligned feature
+sizes v, v/2, v/4, and exceptionally v/8. These are optional local
+refinement scales, not a requirement to subdivide the entire volume.
+Expose minimumVoxelSize or a detailScale parameter when implementing
+adaptive refinement; validate positive finite values and report the
+actual finest grid spacing. Keep all levels aligned to a common origin.
+Use a finest-grid representation or an adaptive surface mesher that
+handles unequal cell boundaries without cracks or internal faces.
+Do not silently treat a single-resolution grid as adaptive.
+
+Prioritize silhouette, proportions, structural components, surface
+relief, material boundaries, then decorative accents. Refine curved
+and diagonal outlines, thin features, stepped bevels, trim, seams,
+brickwork, roof tiles, hinges, rivets, folds and carved patterns.
+Use actual raised or recessed geometry where it improves readability.
+Keep flat surfaces and hidden volumes simple. Use coherent color
+clusters rather than random per-voxel noise. Preserve negative space.
+
+## Camera-aware quality and budgets
+
+Inspect at the intended gameplay camera and close-up. If details are
+subpixel at gameplay distance, simplify or omit them from that LOD.
+Compare a baseline and a refined render at the same camera, lighting,
+and bounds. Increase density only where the difference is visible.
+Measure occupied voxels, triangles, draw calls, generation time and
+memory where tooling permits. Record unavailable measurements honestly.
+Use surface extraction and greedy meshing for regular grids, shared
+materials and instancing for repeated parts. Handle adaptive boundaries
+correctly before merging; preserve material boundaries and pivots.
+Do not create one mesh per voxel. Validate export and collision bounds.
+
+## Prompt interpretation examples
+
+- "Smaller boxes": reduce voxel size while preserving world bounds.
+- "More detail": diagnose missing features, then refine structure,
+  silhouette and surface relief; do not merely add random cubes.
+- "Less blocky": refine stepped contours using a finer aligned grid.
+- "Detailed but no lag": prioritize visible features, mesh surfaces,
+  and compare measured performance against the baseline.
+
+## Acceptance checks
+
+- Same intended bounds and pivot after refinement.
+- Fine details are aligned, attached and visible at the target view.
+- No unintended gaps, z-fighting or internal faces.
+- Deterministic output for identical seed and configuration.
+- Inspect before and after optimization; verify details survive.
+- If rendering is unavailable, state that visual inspection is pending.
 
 ---
 
