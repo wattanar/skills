@@ -604,10 +604,7 @@ A recommended skill ecosystem:
 ├── blender-modeling/
 │   └── SKILL.md
 │
-├── procedural-voxel-assets/
-│   └── SKILL.md
-│
-└── pixel-art-sprite-development/
+└── voxel-modeling/
     └── SKILL.md
 ```
 
@@ -620,8 +617,7 @@ The names above are examples of skills you may have installed. The game-design s
 | game-design | What the game should do and why |
 | threejs-game-development | How to implement the game in Three.js |
 | blender-modeling | How to create 3D models |
-| procedural-voxel-assets | How to create voxel assets |
-| pixel-art-sprite-development | How to create pixel-art sprites |
+| voxel-modeling | How to create voxel assets |
 
 ### Example workflow
 

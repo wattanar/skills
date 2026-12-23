@@ -401,8 +401,7 @@ Examples:
 
 - Three.js implementation → `threejs-game-development`.
 - Blender asset creation → `blender-modeling`.
-- Procedural voxel assets → `procedural-voxel-assets`.
-- Pixel-art sprites → `pixel-art-sprite-development`.
+- Voxel assets → `voxel-modeling`.
 
 Do not assume these skills exist. Check the available skill environment or tell the user if a required skill is unavailable.
 

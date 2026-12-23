@@ -1,0 +1,29 @@
+{
+  "asset": {
+    "name": "wooden-crate",
+    "category": "prop",
+    "engine": "Godot",
+    "export_format": ".glb",
+    "dimensions_m": {
+      "width": 0.5,
+      "height": 0.5,
+      "depth": 0.5
+    },
+    "voxel_size_m": 0.025,
+    "grid_dimensions": [
+      20,
+      20,
+      20
+    ],
+    "pivot": "bottom-center",
+    "collision": "box",
+    "must_have": [
+      "readable wooden frame",
+      "recessed center panels"
+    ],
+    "must_avoid": [
+      "excessive surface noise",
+      "floating geometry"
+    ]
+  }
+}
