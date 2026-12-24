@@ -395,15 +395,12 @@ Use ranges or initial tuning values when exact balance cannot yet be established
 
 This skill defines what the game should do and why. It does not dictate engine-specific implementation unless requested.
 
-When implementation is requested, use the relevant installed skill and pass a clear design handoff.
+When implementation is requested, check which skills are installed and prepare a clear handoff for each task:
 
-Examples:
+- **Low-poly game assets** → Use `low-poly-modeling` for Blender Python, Three.js, Godot, Unity, or Unreal Engine. Include the target engine and version if known, the asset's gameplay role, scale, camera distance, visual style, and any triangle limits, collision requirements, or export constraints.
+- **Gameplay and engine integration** → Use the project's implementation workflow or an installed skill for the target engine. Keep gameplay rules and tests separate from mesh generation.
 
-- Three.js implementation → `threejs-game-development`.
-- Blender asset creation → `blender-modeling`.
-- Voxel assets → `voxel-modeling`.
-
-Do not assume these skills exist. Check the available skill environment or tell the user if a required skill is unavailable.
+If a required skill is unavailable, tell the user.
 
 ## 5.1 Design-to-implementation handoff
 

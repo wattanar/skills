@@ -590,7 +590,7 @@ If the developer still has to guess about important behavior, the specification 
 
 Keep game design separate from engine implementation and asset creation.
 
-A recommended skill ecosystem:
+For games with low-poly assets, you can install both skills side by side:
 
 ```text
 ~/.agents/skills/
@@ -598,26 +598,21 @@ A recommended skill ecosystem:
 │   ├── SKILL.md
 │   └── README.md
 │
-├── threejs-game-development/
-│   └── SKILL.md
-│
-├── blender-modeling/
-│   └── SKILL.md
-│
-└── voxel-modeling/
-    └── SKILL.md
+└── low-poly-modeling/
+    ├── SKILL.md
+    ├── README.md
+    └── references/
 ```
 
-The names above are examples of skills you may have installed. The game-design skill does not require all of them.
+`game-design` works on its own. If you install `low-poly-modeling` manually, copy the whole directory, including `references/`.
 
 ### Responsibility boundaries
 
-| Skill | Main responsibility |
+| Skill or workflow | Main responsibility |
 |---|---|
-| game-design | What the game should do and why |
-| threejs-game-development | How to implement the game in Three.js |
-| blender-modeling | How to create 3D models |
-| voxel-modeling | How to create voxel assets |
+| `game-design` | Define what the game should do and why. |
+| [`low-poly-modeling`](../low-poly-modeling/SKILL.md) | Build and verify low-poly assets using Blender Python, Three.js, Godot, Unity, or Unreal Engine. |
+| Project development workflow | Implement gameplay, integrate assets, and test the game in the target engine. |
 
 ### Example workflow
 
@@ -639,18 +634,11 @@ Use `game-design` to define:
 
 **Stage 2 — Asset production**
 
-Use the relevant asset skills to create:
-
-- Player models.
-- Enemies.
-- Weapons.
-- Environment props.
-- Terrain.
-- Animations and effects.
+If the game uses low-poly art, give `low-poly-modeling` the isometric camera angle and distance, character scale, visual style, and any triangle limits. Ask for player and enemy models, weapons, and ruined buildings. Check that players can distinguish the weapon types at gameplay distance.
 
 **Stage 3 — Game implementation**
 
-Use `threejs-game-development` to:
+Use the project's development workflow or an installed skill for the chosen engine to:
 
 - Set up the game architecture.
 - Implement movement and combat.
@@ -663,7 +651,7 @@ Use `threejs-game-development` to:
 
 Use the design specification and actual gameplay observations to identify problems and improve the game.
 
-The design skill should not dictate unnecessary engine-specific architecture. The implementation skill should not silently change the gameplay design.
+Keep the design independent of engine architecture. If implementation constraints require a gameplay change, document it and confirm it with the user.
 
 ---
 
