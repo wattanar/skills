@@ -590,9 +590,7 @@ If a specialized skill is unavailable:
 - Do not block the assessment unnecessarily.
 - Identify the missing capability in the final report when relevant.
 
-Use the current parent agent to coordinate investigation, planning, implementation, review, and verification sequentially.
-
-Do not create subagents or parallel workers.
+Assign one coordinating agent for investigation, planning, implementation, review, and verification. Subagents may investigate distinct attack surfaces or run scoped checks, but the coordinator reconciles findings, validates claims empirically, and owns the final report and any fixes.
 
 ## 11. Decision Rules
 

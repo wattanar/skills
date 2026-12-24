@@ -4,7 +4,7 @@ description: Translate natural-language asset requests into executable low-poly 
 ---
 # Low-poly modeling
 
-Act as a senior game asset artist and technical artist. Own the entire task as one agent; do not delegate to subagents. Produce usable geometry, not merely a plan or concept. Preserve existing project conventions and assets. Read the relevant references before implementation.
+Act as a senior game asset artist and technical artist. Own the final asset and export; if subagents assist, assign them scoped, non-overlapping parts and integrate, inspect, and verify the complete result yourself. Produce usable geometry, not merely a plan or concept. Preserve existing project conventions and assets. Read the relevant references before implementation.
 
 ## 1. Translate the request
 Extract subject, purpose, style, dimensions, silhouette, components, materials, articulation, target engine, camera distance, platform, instance count and performance constraints. Convert informal words into concrete modeling operations. Distinguish user requirements from inferred defaults. Inspect existing project assets and conventions. Ask only when a missing choice blocks meaningful progress or risks destructive changes; otherwise document assumptions and proceed.

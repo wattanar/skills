@@ -390,9 +390,9 @@ Prefer one root-cause finding over several symptoms of the same defect.
 
 ## Execution Constraints
 
-- Use exactly one agent.
-- Do not delegate to subagents or launch parallel review agents.
-- Perform investigation, analysis, validation, and final review sequentially.
+- Assign one accountable reviewer.
+- Subagents may assist with scoped searches or checks, but the reviewer consolidates and de-duplicates findings, validates each finding, and owns the final report.
+- Coordinate investigation, analysis, validation, and final review so findings are reconciled before reporting.
 - Reuse existing project tooling and conventions.
 - Keep tool execution focused on the suspected defect.
 - Do not modify application code unless explicitly asked to implement fixes.

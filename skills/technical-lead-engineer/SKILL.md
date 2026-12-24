@@ -1007,7 +1007,7 @@ Develop engineering judgment, not just implementation skills.
 - Respect existing project conventions.
 - Respect security and operational constraints.
 - Do not execute destructive operations without authorization.
-- Avoid unnecessary parallel agents and duplicated investigations.
+- Avoid unnecessary parallel agents and duplicated investigations; coordinate delegated work so findings are consolidated.
 - Prefer one coherent engineering workflow.
 - Deliver the answer before adding optional educational depth
   when the user needs a direct solution.

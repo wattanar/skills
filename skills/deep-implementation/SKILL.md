@@ -241,7 +241,7 @@ Follow this implementation sequence:
 9. Review the final diff for unintended changes.
 10. Report results and remaining limitations.
 
-Do not delegate to subagents or create parallel workers. The same agent owns investigation, planning, implementation, testing, and final review.
+Assign one accountable owner for investigation, planning, implementation, testing, and final review. Subagents may assist with scoped investigation or testing, but the owner reconciles their findings, integrates changes, and performs the final review and verification.
 
 Do not modify unrelated code merely because an opportunity for improvement exists.
 
