@@ -397,7 +397,7 @@ This skill defines what the game should do and why. It does not dictate engine-s
 
 When implementation is requested, check which skills are installed and prepare a clear handoff for each task:
 
-- **Low-poly game assets** → Use `low-poly-modeling` for Blender Python, Three.js, Godot, Unity, or Unreal Engine. Include the target engine and version if known, the asset's gameplay role, scale, camera distance, visual style, and any triangle limits, collision requirements, or export constraints.
+- **Game assets** → Hand the asset requirements to an installed asset/modeling skill or the project's asset workflow. Include the target engine and version if known, the asset's gameplay role, scale, camera distance, visual style, and any triangle/performance limits, collision requirements, or export constraints. If no asset/modeling skill or workflow is installed, state that gap and specify the required assets in the handoff instead of assuming one exists.
 - **Gameplay and engine integration** → Use the project's implementation workflow or an installed skill for the target engine. Keep gameplay rules and tests separate from mesh generation.
 
 If a required skill is unavailable, tell the user.

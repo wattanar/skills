@@ -1,6 +1,6 @@
 # Skills
 
-A curated collection of agent skills for software engineering, game design, and low-poly modeling. Each skill has a `SKILL.md` file and may include supporting references.
+A curated collection of agent skills for software engineering and game design. Each skill has a `SKILL.md` file and may include supporting references.
 
 ## Installation
 
@@ -20,7 +20,6 @@ npx skills add wattanar/skills
 | [`find-state-machines`](skills/find-state-machines/SKILL.md) | Analyzes explicit and implicit application state machines, detects reachable invalid states and transitions, investigates retry and concurrency bugs, prioritizes fixes, visualizes state flows, implements corrections, and adds regression tests. |
 | [`meaningful-application-logging`](skills/meaningful-application-logging/SKILL.md) | Audits application logging and execution flows, identifies observability gaps, and implements structured, high-signal log events that support incident investigation. |
 | [`game-design`](skills/game-design/SKILL.md) | Acts as a senior, engine-agnostic game designer: translates plain-language ideas into professional, implementation-ready specifications for game concepts, mechanics, gameplay systems, levels, progression, combat, UX, narrative, and economy, preserving the user's intent while labeling assumptions, validating and balancing designs, and handing off to implementation skills. |
-| [`low-poly-modeling`](skills/low-poly-modeling/SKILL.md) | Builds, inspects, optimizes, and exports low-poly game assets using Blender Python, Three.js, Godot, Unity, or Unreal Engine. Translates plain-language requests into modeling specifications, checks silhouettes at gameplay distance, measures triangle budgets, and verifies exported models or procedural meshes. |
 | [`persistent-memory`](skills/persistent-memory/SKILL.md) | Maintains durable project memory: preserves requirements, survives context compaction, recovers execution state, and prevents knowledge loss across agent sessions. |
 | [`systematic-debugging`](skills/systematic-debugging/SKILL.md) | Investigates software defects systematically: reproduces failures, traces execution, tests hypotheses, and identifies the root cause before applying minimal evidence-based fixes, verified with unit, integration, and end-to-end regression tests. |
 | [`technical-lead-engineer`](skills/technical-lead-engineer/SKILL.md) | Acts as a Staff/Principal-level technical lead engineer, architect, mentor, and advisor: teaches and explains concepts with Socratic reasoning, designs and reviews systems across all engineering disciplines, and delivers verified, production-quality solutions with strong engineering judgment. |

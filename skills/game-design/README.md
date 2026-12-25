@@ -590,28 +590,14 @@ If the developer still has to guess about important behavior, the specification 
 
 Keep game design separate from engine implementation and asset creation.
 
-For games with low-poly assets, you can install both skills side by side:
-
-```text
-~/.agents/skills/
-├── game-design/
-│   ├── SKILL.md
-│   └── README.md
-│
-└── low-poly-modeling/
-    ├── SKILL.md
-    ├── README.md
-    └── references/
-```
-
-`game-design` works on its own. If you install `low-poly-modeling` manually, copy the whole directory, including `references/`.
+`game-design` works on its own. Asset creation is handled by an installed asset/modeling skill or the project's asset workflow when one is available; if none is installed, `game-design` still specifies the required assets and constraints in the implementation handoff.
 
 ### Responsibility boundaries
 
 | Skill or workflow | Main responsibility |
 |---|---|
 | `game-design` | Define what the game should do and why. |
-| [`low-poly-modeling`](../low-poly-modeling/SKILL.md) | Build and verify low-poly assets using Blender Python, Three.js, Godot, Unity, or Unreal Engine. |
+| Asset / modeling skill or workflow (if installed) | Build and verify game assets for the target engine (for example Blender Python, Three.js, Godot, Unity, or Unreal Engine). |
 | Project development workflow | Implement gameplay, integrate assets, and test the game in the target engine. |
 
 ### Example workflow
@@ -634,7 +620,7 @@ Use `game-design` to define:
 
 **Stage 2 — Asset production**
 
-If the game uses low-poly art, give `low-poly-modeling` the isometric camera angle and distance, character scale, visual style, and any triangle limits. Ask for player and enemy models, weapons, and ruined buildings. Check that players can distinguish the weapon types at gameplay distance.
+Give an installed asset/modeling skill or the project's asset workflow the isometric camera angle and distance, character scale, visual style, and any triangle/performance limits. Ask for player and enemy models, weapons, and ruined buildings. If no such skill or workflow is installed, record these requirements in the handoff instead. Check that players can distinguish the weapon types at gameplay distance.
 
 **Stage 3 — Game implementation**
 
