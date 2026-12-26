@@ -48,9 +48,13 @@ Maintain:
 
 ## Project-Level AGENTS.md
 
-Create `AGENTS.md` at the project root if it does not exist. If it already exists, do not overwrite it.
+- If `AGENTS.md` does not exist at the project root, create it with the content below.
+- If `AGENTS.md` already exists, update it by appending the content below to the end of the existing file. Preserve all existing content; never overwrite, replace, or truncate the existing file.
+- Before appending, check whether `## Mandatory Persistent Memory Protocol` is already present in `AGENTS.md`. If it is already present, do not append it again — appending would create a duplicate. If it is absent, append it once.
+- When appending, ensure the file ends with a newline and separate the appended protocol from the existing content with a blank line.
+- After creating or appending, verify `AGENTS.md` contains the protocol exactly once.
 
-Use exactly this content when creating it:
+Use exactly this content when creating it, or when appending it to an existing file:
 
 ```markdown
 ## Mandatory Persistent Memory Protocol

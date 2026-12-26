@@ -1,6 +1,6 @@
 # Skills
 
-A curated collection of agent skills for software engineering and game design. Each skill has a `SKILL.md` file and may include supporting references.
+A curated collection of agent skills for software engineering. Each skill has a `SKILL.md` file and may include supporting references.
 
 ## Installation
 
@@ -19,7 +19,6 @@ npx skills add wattanar/skills
 | [`deep-implementation`](skills/deep-implementation/SKILL.md) | Transforms coding requests into deeper, professionally engineered implementation tasks by identifying expert considerations, examining primary evidence, selecting appropriate methods and tools, establishing independent correctness criteria, and executing the implementation. |
 | [`find-state-machines`](skills/find-state-machines/SKILL.md) | Analyzes explicit and implicit application state machines, detects reachable invalid states and transitions, investigates retry and concurrency bugs, prioritizes fixes, visualizes state flows, implements corrections, and adds regression tests. |
 | [`meaningful-application-logging`](skills/meaningful-application-logging/SKILL.md) | Audits application logging and execution flows, identifies observability gaps, and implements structured, high-signal log events that support incident investigation. |
-| [`game-design`](skills/game-design/SKILL.md) | Acts as a senior, engine-agnostic game designer: translates plain-language ideas into professional, implementation-ready specifications for game concepts, mechanics, gameplay systems, levels, progression, combat, UX, narrative, and economy, preserving the user's intent while labeling assumptions, validating and balancing designs, and handing off to implementation skills. |
 | [`persistent-memory`](skills/persistent-memory/SKILL.md) | Maintains durable project memory: preserves requirements, survives context compaction, recovers execution state, and prevents knowledge loss across agent sessions. |
 | [`systematic-debugging`](skills/systematic-debugging/SKILL.md) | Investigates software defects systematically: reproduces failures, traces execution, tests hypotheses, and identifies the root cause before applying minimal evidence-based fixes, verified with unit, integration, and end-to-end regression tests. |
 | [`technical-lead-engineer`](skills/technical-lead-engineer/SKILL.md) | Acts as a Staff/Principal-level technical lead engineer, architect, mentor, and advisor: teaches and explains concepts with Socratic reasoning, designs and reviews systems across all engineering disciplines, and delivers verified, production-quality solutions with strong engineering judgment. |
